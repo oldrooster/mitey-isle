@@ -107,3 +107,5 @@ function loop(t) {
   if (settings.dynRes && (dynT += raw) > 1.6 && !document.hidden) { dynT = 0; const max = Math.min(devicePixelRatio || 1, q.dpr); if (ms > 21 && dpr > q.minDpr) { dpr = Math.max(q.minDpr, dpr * .88); resize(); } else if (ms < 17.6 && dpr < max) { dpr = Math.min(max, dpr * 1.05); resize(); } }
 }
 boot().catch(e => { console.error(e); ui.fail('The island could not load. Check your connection and try again.'); });
+
+if (import.meta.env.PROD && 'serviceWorker' in navigator && window.top === window) navigator.serviceWorker.register('./sw.js').catch(() => { /* offline play is optional */ });

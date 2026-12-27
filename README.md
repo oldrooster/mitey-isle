@@ -1,0 +1,46 @@
+# Mitey Isle
+
+A 3D exploration game for iPad and PC. You are Mitey, a young pirate captain, and the whole illustrated map (`public/map.jpg`) is a place you can walk, climb, glide, dive and sail around. There are no enemies and nothing to lose: 35 places to find, and a red flag on the map for each one so you can travel back.
+
+## Controls
+
+| | iPad | Keyboard and mouse |
+| --- | --- | --- |
+| Move | Drag on the left side | W A S D or arrows, Shift to sprint |
+| Look | Drag on the right side, pinch to zoom | Mouse, wheel to zoom |
+| Jump, then glide | Jump, then again in the air | Space, then Space again |
+| Climb | Walk into any cliff or wall | Same. C lets go |
+| Dive | Hold the down arrow while swimming | Hold C, Space to rise |
+| Boat | Boat button when close | E |
+| Sprint | Double arrow (stays on) | Shift |
+| Spyglass, map, menu | Buttons on screen | Hold Q, M, Esc |
+
+Gamepads work too. Spirals of warm air lift the glider. On an iPad, use Share, then Add to Home Screen, to play full screen.
+
+## Graphics settings
+
+Menu, Settings. **High**, **Medium** and **Low** change view distance, plant and tree detail, shadows, water, textures and resolution, and can be switched while playing. "Adjust sharpness to keep it smooth" lowers the resolution a little whenever the frame rate drops. iPads start on Medium.
+
+## Run it
+
+```
+npm install
+npm run dev      # local server with live reload
+npm run build    # static site in dist/
+npm run preview  # serve dist/
+npm run bake     # rebuild public/world/island.bin after changing the layout
+```
+
+## Put it online with GitHub Pages
+
+1. On GitHub open Settings, Pages, and set Source to **GitHub Actions** (once).
+2. Push. `.github/workflows/deploy.yml` builds and publishes the game.
+
+## How it is put together
+
+- `src/world/layout.js` is the island: coast, regions, mountains, paths, tunnels, buildings and landmarks, all in the pixel coordinates of the map image. Move something there, run `npm run bake`, and the world and the in-game map stay in step.
+- `tools/bake.mjs` turns the layout into terrain (erosion, graded paths, building pads, materials, shading).
+- `src/world/worker.js` builds terrain chunks, plants and buildings off the main thread. `src/world/world.js` loads them around Mitey, picks their level of detail and unloads what is far behind her.
+- `src/world/sites/` and `src/world/flora.js` model every building, ship, tree and coral in code. `src/player/` holds Mitey, her movement and her boat.
+- `src/core/settings.js` has the numbers behind High, Medium and Low.
+- `tools/textures.py` made the painted textures in `public/tex` with an image model. You only need it to make new ones.
