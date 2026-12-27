@@ -22,13 +22,13 @@ export class Physics {
     for (const m of [w.trees, w.cells]) for (let j = fz < .06 ? -1 : 0; j <= (fz > .94 ? 1 : 0); j++) for (let i = fx < .06 ? -1 : 0; i <= (fx > .94 ? 1 : 0); i++) { const q = m.get((cj + j) * 100 + ci + i)?.cols; if (!q) continue;
       for (let k = 0; k < q.length; k += 6) { const dx = p.x - q[k], dz = p.z - q[k + 1], R = q[k + 3] + r, l = dx * dx + dz * dz; if (l > R * R || p.y > q[k + 2] + q[k + 4] || p.y + h < q[k + 2] - 1) continue;
         if (q[k + 5]) { const cy = q[k + 2], rr = q[k + 3], top = cy + Math.sqrt(Math.max(0, 1 - l / (R * R))) * rr * 1.0; if (p.y < top) { if (top - p.y < .45 || l < R * R * .3) { p.y = top; c.ground = c.rock = true; } else { const e = Math.sqrt(l) || .01; p.x = q[k] + dx / e * R; p.z = q[k + 1] + dz / e * R; } } } else { const e = Math.sqrt(l) || .01; p.x = q[k] + dx / e * R; p.z = q[k + 1] + dz / e * R; } } }
-    this.doors?.solve(p, r, h, wall);
+    this.doors?.solve(p, r, h, wall); this.puzzle?.solve(p, r, h, wall);
     if (!c.tunnel) { const y = w.height(p.x, p.z); if (p.y < y + .9) { w.data.normal(p.x, p.z, n); if (n.y > .6) { if (p.y <= y + .001) { p.y = y; if (!c.site) c.gn.copy(n); c.ground = true; } } else { const dist = (p.y + r - y) * n.y; if (dist < r) { p.addScaledVector(n, Math.min(r - dist, 1.2)); wall(n.x, n.y, n.z, 0); } } } }
     return c;
   }
   ray(o, dir, max) { // nearest hit distance against sites and terrain
     let best = max; for (const col of this.w.colliders.values()) { ray.origin.copy(o); ray.direction.copy(dir); const b = col.box; if (!b.containsPoint(o)) { const q = ray.intersectBox(b, tp); if (!q || q.distanceTo(o) > best) continue; } ray.origin.sub(col.o); const h = col.bvh.raycastFirst(ray, THREE.DoubleSide); if (h && h.distance < best) best = h.distance; }
-    if (!this.inTunnel(o)) { const st = .7; for (let s = st; s < best; s += st) { const x = o.x + dir.x * s, z = o.z + dir.z * s; if (o.y + dir.y * s < this.w.height(x, z) + .12) { best = Math.max(.3, s - st * .8); break; } } } return this.doors ? this.doors.ray(o, dir, best) : best;
+    if (!this.inTunnel(o)) { const st = .7; for (let s = st; s < best; s += st) { const x = o.x + dir.x * s, z = o.z + dir.z * s; if (o.y + dir.y * s < this.w.height(x, z) + .12) { best = Math.max(.3, s - st * .8); break; } } } if (this.doors) best = this.doors.ray(o, dir, best); return this.puzzle ? this.puzzle.ray(o, dir, best) : best;
   }
   floor(x, y, z) { d.set(0, -1, 0); const o = new THREE.Vector3(x, y, z), t = this.inTunnel(o); const h = this.w.height(x, z); let best = t || h > y + .5 ? -1e3 : h; for (const col of this.w.colliders.values()) { const b = col.box; if (x < b.min.x || x > b.max.x || z < b.min.z || z > b.max.z || y < b.min.y) continue; ray.origin.copy(o).sub(col.o); ray.direction.copy(d); const q = col.bvh.raycastFirst(ray, THREE.DoubleSide); if (q && y - q.distance > best) best = y - q.distance; } return best < -900 ? h : best; }
 }

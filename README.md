@@ -43,6 +43,8 @@ npm run bake     # rebuild public/world/island.bin after changing the layout
 - `src/world/worker.js` builds terrain chunks, plants and buildings off the main thread. `src/world/world.js` loads them around Mitey, picks their level of detail and unloads what is far behind her.
 - `src/world/sites/` and `src/world/flora.js` model every building, ship, tree and coral in code. `src/player/` holds Mitey, her movement and her boat.
 - `src/world/doors.js` runs every door, `src/world/sites/interiors.js` furnishes the rooms, `src/world/sites/hidden.js` builds the hidden places, and `src/world/folk.js` lists the islanders and their lines.
+- The Temple of the Sun hides the first treasure map piece. `src/world/sunmaze.js` holds the mirror puzzles as plain data, `src/world/suntemple.js` runs the mirrors, light and gates, and `src/world/sites/suntemple.js` builds the rooms. After changing a puzzle, run `node tools/suncheck.mjs`: it proves every room has exactly one solution.
+- `src/world/story.js` holds the treasure story, including the pirate's name.
 - `node tools/zcheck.mjs` lists surfaces that overlap in the same plane and could flicker.
 - `src/core/settings.js` has the numbers behind High, Medium and Low.
 - `tools/textures.py` made the painted textures in `public/tex` with an image model. You only need it to make new ones.

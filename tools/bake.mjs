@@ -150,6 +150,7 @@ for (const p of L.PATHS) {
 for (const s of L.SITES) if (s.pad && !s.ellipse) flat(s.x, s.z, s.pad * .8, s.h, s.pad * .35);
 // --- tunnels: cover the bore, open the mouths
 for (const t of L.TUNNELS) {
+  if (t.sun) { box(t.box[0] - 10, t.box[1] - 10, t.box[2] + 10, t.box[3] + 10, (x, z, q) => { for (const [d, y] of L.sunCover(x, z)) if (d < 9) { const [, b] = L.sunLocal(x, z); H[q] = Math.max(H[q], lerp(y, H[q], b > -26 ? smooth(0, 3.5, d) : smooth(2, 9, d))); } }); continue; }
   box(...t.box.map((v, i) => v + (i < 2 ? -20 : 20)), (x, z, q) => {
     let d = 1e9, y = 0; for (let i = 0; i < t.line.length - 1; i++) { const a = t.line[i], c = t.line[i + 1], [dd, k] = segDist(x, z, a[0], a[2], c[0], c[2]); if (dd < d) { d = dd; y = lerp(a[1], c[1], k); } }
     let nearMouth = false; for (const { p, out } of t.portals) if ((x - p[0]) * out[0] + (z - p[2]) * out[1] > -.5 && Math.hypot(x - p[0], z - p[2]) < 30) nearMouth = true;
