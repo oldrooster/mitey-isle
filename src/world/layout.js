@@ -137,22 +137,31 @@ export const TUNNELS = [
   T('mineB', 'mine', [[405, 380, 22], [398, 350, 28], [412, 322, 36], [430, 300, 47], [428, 282, 57], [428, 276, 62]]),
   T('smuggler', 'cave', [[424, 498, 12], [444, 520, 11], [468, 545, 9], [478, 575, 7], [476, 608, 5], [476, 622, 4.6]]),
   T('beach', 'cave', [[712, 598, 3], [694, 590, 5], [676, 588, 8], [664, 575, 12], [658, 562, 14]]),
+  // hidden places: a door in a cliff, a short passage and a cavern. a = the way the door faces (16ths of a turn from south)
+  ...[
+    ['moonpool', 'Moonpool Grotto', 'plains', 486, 348, 3, 13.9, 11, 9.5], ['geode', 'The Glittering Geode', 'canyon', 316, 284, 4, 8, 10, 9], ['dragon', "The Dragon's Nap", 'peaks', 618, 286, 1, 30.4, 11, 9],
+    ['mushroom', 'Mushroom Hollow', 'swamp', 728, 336, 6, 2.6, 9, 7.5], ['tombroom', "The Sun King's Treasury", 'dunes', 278, 414, 0, 6.6, 8.5, 6.5], ['hideout', "Smugglers' Hideout", 'cove', 530, 562, 1, 7.1, 8.5, 6]
+  ].map(([id, name, region, px, py, a, y, R, H]) => {
+    const an = a / 16 * Math.PI * 2, o = [Math.sin(an), Math.cos(an)], [x, z] = W(px, py), at = (d, yy) => [x - o[0] * d, yy, z - o[1] * d], y1 = Math.max(1.4, y - 1.6), c = at(12 + R * .94, y1);
+    return { id, name, region, px, py, style: 'secret', r: 1.75, h: 3.3, out: o, yaw: an, pts: [at(1, y), at(4.5, y - (y - y1) * .3), at(8.5, y1), at(12, y1)], room: { x: c[0], y: y1, z: c[2], R, H } };
+  })
 ].map(t => {
   t.line = catmull(t.pts, 4);
   const L = t.line, n = L.length, dir = (a, b) => { const l = Math.hypot(a[0] - b[0], a[2] - b[2]); return [(a[0] - b[0]) / l, (a[2] - b[2]) / l]; };
-  t.portals = [{ p: L[0], out: dir(L[0], L[2]) }, { p: L[n - 1], out: dir(L[n - 1], L[n - 3]) }];
-  t.box = [Math.min(...L.map(p => p[0])) - 12, Math.min(...L.map(p => p[2])) - 12, Math.max(...L.map(p => p[0])) + 12, Math.max(...L.map(p => p[2])) + 12];
+  t.portals = [{ p: L[0], out: dir(L[0], L[2]) }, { p: L[n - 1], out: dir(L[n - 1], L[n - 3]) }]; if (t.room) t.portals.length = 1;
+  t.box = [Math.min(...L.map(p => p[0])) - 12, Math.min(...L.map(p => p[2])) - 12, Math.max(...L.map(p => p[0])) + 12, Math.max(...L.map(p => p[2])) + 12]; if (t.room) { const q = t.room, e = q.R + 4; t.box = [Math.min(t.box[0], q.x - e), Math.min(t.box[1], q.z - e), Math.max(t.box[2], q.x + e), Math.max(t.box[3], q.z + e)]; }
   return t;
 });
-export function tunnelAt(x, z, pad = 0) { // → {t, d, y} nearest tunnel floor or null
+export function tunnelAt(x, z, pad = 0) { // → {t, d, y, h} nearest tunnel floor and headroom, or null
   for (const t of TUNNELS) {
     const b = t.box; if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue;
+    if (t.room) { const q = t.room, d = Math.hypot(x - q.x, z - q.z); if (d < q.R + pad) return { t, d, y: q.y, h: q.H, room: q }; }
     let best = 1e9, y = 0;
     for (let i = 0; i < t.line.length - 1; i++) {
       const a = t.line[i], c = t.line[i + 1], [d, k] = segDist(x, z, a[0], a[2], c[0], c[2]);
       if (d < best) { best = d; y = a[1] + (c[1] - a[1]) * k; }
     }
-    if (best < t.r + pad) return { t, d: best, y };
+    if (best < t.r + pad) return { t, d: best, y, h: t.h };
   }
   return null;
 }
@@ -160,7 +169,7 @@ export function tunnelAt(x, z, pad = 0) { // → {t, d, y} nearest tunnel floor 
 export function isHole(x, z) {
   for (const t of TUNNELS) for (const { p, out } of t.portals) {
     const dx = x - p[0], dz = z - p[2], a = dx * out[0] + dz * out[1], s = Math.abs(dx * out[1] - dz * out[0]);
-    if (a > -7 && a < 1.5 && s < t.r - 0.1) return true;
+    if (t.room ? a > -4.5 && a < 1.5 && s < t.r + .9 : a > -7 && a < 1.5 && s < t.r - 0.1) return true;
   }
   return false;
 }
@@ -216,7 +225,7 @@ export const SITES = [
   S('desertTemple', 230, 625, { r: 34, pad: 34, h: 9, rot: 25 * deg }),
   S('oasis', 312, 522, { r: 74 }),
   // Pirate's Cove
-  S('village', 545, 650, { r: 230 }),
+  S('village', 545, 650, { r: 290 }),
   S('lighthouse', 428, 734, { r: 11, pad: 11, h: 13 }),
   S('lighthouse', 655, 713, { r: 11, pad: 11, h: 13, small: 1 }),
   S('ship', 492, 712, { r: 26, rot: 60 * deg, sea: 1, size: 1 }),
@@ -259,7 +268,7 @@ export const HOUSES = [
   [592, 616, .95, 0], [620, 630, 1.2, 2], [655, 640, 1, 0], [668, 668, .85, 1], [604, 594, .8, 1], [640, 612, .8, 0], [400, 712, .75, 1],
   [430, 692, 1.1, 2, -1.95], [640, 650, .94, 1, -.71], [586, 630, 1.05, 1, -.19], [656, 660, .87, 1, -.91], [664, 676, 1, 1, -1.24], [626, 643, .91, 2, -.55], [435, 686, .91, 1, -2.17], [416, 681, .9, 1, 1.04], [553, 584, 1, 1, .79],
   [428, 702, 1, 0, -1.67], [407, 707, .82, 0, 1.67], [668, 682, .89, 0, -1.38], [457, 651, 1.02, 2, .61], [582, 589, .87, 0, -2.71], [431, 665, .97, 0, .74], [601, 645, .79, 1, 2.77], [431, 715, 1.02, 1, -1.13], [600, 632, .82, 0, -.34]
-].map(h => { const [x, z] = W(h[0], h[1]); const [bx, bz] = W(545, 690); return { x, z, s: h[2], style: h[3], rot: h[4] ?? Math.atan2(bx - x, bz - z) }; });
+].map(h => { const [x, z] = W(h[0], h[1]); const [bx, bz] = W(545, 690); return { x, z, s: Math.max(.88, h[2]), style: h[3], rot: h[4] ?? Math.atan2(bx - x, bz - z) }; });
 export const DOCKS = [[500, 652, 505, 688], [546, 640, 548, 672], [590, 648, 586, 684], [458, 688, 478, 696]].map(d => [W(d[0], d[1]), W(d[2], d[3])]);
 export const BOAT_MOORINGS = [[516, 680, 0], [748, 616, 2], [152, 182, 0], [968, 162, 3], [1070, 470, 1.6], [120, 520, 4.7], [900, 590, 2]].map(m => [...W(m[0], m[1]), m[2]]);
 
@@ -276,6 +285,7 @@ export const LANDMARKS = [
   L('beach', 'Castaway Beach', 'reef', 742, 612, 742, 607, 26), L('wreck', 'Wreck of the Salty Mite', 'reef', 852, 628, 842, 574, 38), L('grotto', 'Sunken Grotto', 'reef', 945, 645, 972, 578, 46),
   L('islew', 'Westwind Islet', 'sea', 155, 160, 155, 168, 60), L('islee', 'Eastwind Islet', 'sea', 975, 140, 975, 148, 60),
 ];
+for (const t of TUNNELS) if (t.room) { const [x, , z] = t.line[0], q = t.room; LANDMARKS.push({ id: t.id, name: t.name, region: t.region, px: t.px, py: t.py, x: q.x, z: q.z, sx: x + t.out[0] * 5, sz: z + t.out[1] * 5, r: q.R, secret: 1 }); }
 export const SERPENT = W(1040, 795);
 export const START = { x: W(545, 634)[0], z: W(545, 634)[1], yaw: 0 };
 // rising warm air for the glider: px, py, radius m, ceiling m

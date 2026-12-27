@@ -153,12 +153,13 @@ for (const t of L.TUNNELS) {
   box(...t.box.map((v, i) => v + (i < 2 ? -20 : 20)), (x, z, q) => {
     let d = 1e9, y = 0; for (let i = 0; i < t.line.length - 1; i++) { const a = t.line[i], c = t.line[i + 1], [dd, k] = segDist(x, z, a[0], a[2], c[0], c[2]); if (dd < d) { d = dd; y = lerp(a[1], c[1], k); } }
     let nearMouth = false; for (const { p, out } of t.portals) if ((x - p[0]) * out[0] + (z - p[2]) * out[1] > -.5 && Math.hypot(x - p[0], z - p[2]) < 30) nearMouth = true;
-    if (!nearMouth && d < 24) H[q] = Math.max(H[q], lerp(y + t.h + 5, H[q], smooth(9, 24, d)));
+    if (!nearMouth && d < 24) H[q] = Math.max(H[q], lerp(y + t.h + 5, H[q], smooth(t.room ? 6 : 9, t.room ? 15 : 24, d)));
+    if (t.room && !nearMouth) { const e = Math.hypot(x - t.room.x, z - t.room.z) - t.room.R; if (e < 14) H[q] = Math.max(H[q], lerp(t.room.y + t.room.H + 4, H[q], smooth(2, 14, e))); }
   });
   for (const { p, out } of t.portals) box(p[0] - 26, p[2] - 26, p[0] + 26, p[2] + 26, (x, z, q) => {
     const dx = x - p[0], dz = z - p[2], a = dx * out[0] + dz * out[1], s = Math.abs(dx * out[1] - dz * out[0]);
     if (a > -.6 && a < 24) H[q] = lerp(p[1], H[q], Math.max(smooth(8, 22, a), smooth(6, 13, s)));
-    else if (a <= -.6 && a > -12) H[q] = Math.max(H[q], lerp(p[1] + 8.5, H[q], smooth(8, 16, s)));
+    else if (a <= -.6 && a > -12) H[q] = Math.max(H[q], lerp(p[1] + (t.room ? 5.6 : 8.5), H[q], smooth(8, 16, s)));
   });
 }
 log('carving');

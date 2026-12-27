@@ -1,6 +1,6 @@
 # Mitey Isle
 
-A 3D exploration game for iPad and PC. You are Mitey, a young pirate captain, and the whole illustrated map (`public/map.jpg`) is a place you can walk, climb, glide, dive and sail around. There are no enemies and nothing to lose: 35 places to find, and a red flag on the map for each one so you can travel back.
+A 3D exploration game for iPad and PC. You are Mitey, a young pirate captain, and the whole illustrated map (`public/map.jpg`) is a place you can walk, climb, glide, dive and sail around. There are no enemies and nothing to lose: 35 places to find, and a red flag on the map for each one so you can travel back. Doors open and houses have rooms inside, 35 islanders have something to say, and six hidden places wait behind doors in the cliffs (look for the skull).
 
 ## Controls
 
@@ -11,7 +11,7 @@ A 3D exploration game for iPad and PC. You are Mitey, a young pirate captain, an
 | Jump, then glide | Jump, then again in the air | Space, then Space again |
 | Climb | Walk into any cliff or wall | Same. C lets go |
 | Dive | Hold the down arrow while swimming | Hold C, Space to rise |
-| Boat | Boat button when close | E |
+| Open doors, talk, board the boat | Gold button when close | E |
 | Sprint | Double arrow (stays on) | Shift |
 | Spyglass, map, menu | Buttons on screen | Hold Q, M, Esc |
 
@@ -42,5 +42,7 @@ npm run bake     # rebuild public/world/island.bin after changing the layout
 - `tools/bake.mjs` turns the layout into terrain (erosion, graded paths, building pads, materials, shading).
 - `src/world/worker.js` builds terrain chunks, plants and buildings off the main thread. `src/world/world.js` loads them around Mitey, picks their level of detail and unloads what is far behind her.
 - `src/world/sites/` and `src/world/flora.js` model every building, ship, tree and coral in code. `src/player/` holds Mitey, her movement and her boat.
+- `src/world/doors.js` runs every door, `src/world/sites/interiors.js` furnishes the rooms, `src/world/sites/hidden.js` builds the hidden places, and `src/world/folk.js` lists the islanders and their lines.
+- `node tools/zcheck.mjs` lists surfaces that overlap in the same plane and could flicker.
 - `src/core/settings.js` has the numbers behind High, Medium and Low.
 - `tools/textures.py` made the painted textures in `public/tex` with an image model. You only need it to make new ones.

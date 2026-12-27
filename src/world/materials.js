@@ -11,7 +11,7 @@ export const U = { // uniforms shared by every material
 // --- global tweaks to three's chunks ----------------------------------------------
 const Ch = THREE.ShaderChunk;
 Ch.lights_lambert_pars_fragment = Ch.lights_lambert_pars_fragment.replace('float dotNL = saturate( dot( geometryNormal, directLight.direction ) );', 'float dotNL = saturate( ( dot( geometryNormal, directLight.direction ) + 0.22 ) / 1.22 ); dotNL *= mix( dotNL, 1.0, 0.45 );');
-Ch.lights_pars_begin = 'float gSun = 1.0;\nfloat gAmb = 1.0;\n' + Ch.lights_pars_begin.replace('light.color = directionalLight.color;', 'light.color = directionalLight.color * gSun;').replace(/vec3 irradiance = ambientLightColor;/, 'vec3 irradiance = ambientLightColor * gAmb;').replace(/vec3 irradiance = mix\( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight \);/, 'vec3 irradiance = gAmb * mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );');
+Ch.lights_pars_begin = 'float gSun = 1.0, gRoom = 0.;\nfloat gAmb = 1.0;\n' + Ch.lights_pars_begin.replace('light.color = directionalLight.color;', 'light.color = directionalLight.color * gSun;').replace(/vec3 irradiance = ambientLightColor;/, 'vec3 irradiance = ambientLightColor * gAmb;').replace(/vec3 irradiance = mix\( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight \);/, 'vec3 irradiance = gAmb * mix( hemiLight.groundColor, hemiLight.skyColor, hemiDiffuseWeight );');
 Ch.fog_fragment = `#ifdef USE_FOG
 	float fogFactor = 1.0 - exp( - pow( vFogDepth / fogFar, 1.35 ) * 2.4 ); fogFactor *= smoothstep( fogNear * 0.2, fogNear + 1.0, vFogDepth );
 	gl_FragColor.rgb = mix( gl_FragColor.rgb, fogColor, fogFactor );
@@ -50,7 +50,7 @@ export function propMaterial({ fade = 0, hq = true, side = THREE.FrontSide, ghos
           { float cd = distance( cameraPosition, vWp ); if ( cd < 3. && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) > smoothstep( 1.1, 3., cd ) ) discard; }
         #endif
         vec3 tx = texture( uTex, vec3( vUv2, floor( vMisc.x + .5 ) ) ).rgb; diffuseColor.rgb *= vColor.rgb * tx * 2.;
-        float under = max( step( 128., vMisc.w ), uCave ); gSun = 1. - under; gAmb = 1. - under * .72;`)
+        float under = max( vMisc.w / 255., uCave ); gSun = 1. - smoothstep( 0., .5, under ); gAmb = 1. - under * ( .3 + .42 * smoothstep( .5, 1., under ) ); gRoom = 1. - smoothstep( 0., .3, abs( under - .5 ) );`)
       .replace('#include <normal_fragment_maps>', `
         #ifdef HQ
           float bl = floor( vMisc.x + .5 ); if ( bl != 11. && bl != 13. && bl != 17. && bl != 14. ) { float hgt = tx.g * .035; vec3 dpx = dFdx( - vViewPosition ), dpy = dFdy( - vViewPosition ); vec3 r1 = cross( dpy, normal ), r2 = cross( normal, dpx ); float det = dot( dpx, r1 ); vec3 gr = sign( det ) * ( dFdx( hgt ) * r1 + dFdy( hgt ) * r2 ); normal = normalize( abs( det ) * normal - gr * smoothstep( 26., 7., length( vViewPosition ) ) ); }
@@ -59,6 +59,7 @@ export function propMaterial({ fade = 0, hq = true, side = THREE.FrontSide, ghos
         { vec3 V = normalize( vViewPosition ), Lv = normalize( ( viewMatrix * vec4( uSun, 0. ) ).xyz ); float gl = vMisc.z / 255., rim = pow( 1. - saturate( dot( normal, V ) ), 3. );
           reflectedLight.indirectDiffuse += rim * uSky * diffuseColor.rgb * .35 * gAmb;
           if ( gl > .01 ) { float sp = pow( saturate( dot( normal, normalize( Lv + V ) ) ), 48. ); vec3 r = reflect( - V, normal ); float up = ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz == vec3( 0. ) ? 0. : dot( r, ( viewMatrix * vec4( 0., 1., 0., 0. ) ).xyz ); reflectedLight.directDiffuse += gl * ( sp * uSunC * gSun * 1.4 * diffuseColor.rgb + diffuseColor.rgb * mix( vec3( .05 ), uSky, smoothstep( -.25, .7, up ) ) * .8 * gAmb ); }
+          reflectedLight.indirectDiffuse += diffuseColor.rgb * vec3( .3, .235, .16 ) * gRoom;
           float gw = vGlow; totalEmissiveRadiance += diffuseColor.rgb * gw * mix( .45, 1.7 + .25 * sin( uTime * 7. + vWp.x * 3. + vWp.z ), max( uNight, under ) ); totalEmissiveRadiance += vec3( uFlash ); }`);
   };
   m.customProgramCacheKey = () => 'prop' + JSON.stringify(m.defines) + ghost;

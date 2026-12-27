@@ -74,11 +74,11 @@ function split(o, size) { // cut a big site into tiles so it can be culled and L
 function site({ i, lod }) {
   const s = SITES[i], { out, y0 } = buildSite(s, lod, T); let bvh = null;
   if (out.cpos) { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(out.cpos, 3)); g.setIndex(new BufferAttribute(out.cindex, 1)); const b = new MeshBVH(g, { maxLeafSize: 8 }); bvh = MeshBVH.serialize(b, { cloneBuffers: false }); out.cindex = g.index.array; }
-  const parts = s.r > 90 ? split(out, 64) : [{ key: 'all', ...out }]; return { y0, parts: parts.map(({ key, position, normal, color, uv, misc, index }) => ({ key, position, normal, color, uv, misc, index })), lights: out.lights, cpos: out.cpos, cindex: out.cindex, ctag: out.ctag, bvh };
+  const parts = s.r > 90 ? split(out, 64) : [{ key: 'all', ...out }]; return { y0, parts: parts.map(({ key, position, normal, color, uv, misc, index }) => ({ key, position, normal, color, uv, misc, index })), lights: out.lights, marks: out.marks, cpos: out.cpos, cindex: out.cindex, ctag: out.ctag, bvh };
 }
 const F = { chunk, scatter, grass, site, maps };
 self.onmessage = ({ data: { id, fn, a } }) => {
   if (fn === 'init') { const raw = unzlibSync(new Uint8Array(a.buf)); T = TerrainData.decode(raw.buffer); if (!a.main) return postMessage({ id, r: {} }); const m = maps(), h = T.h.slice(), mat = T.mat.slice(); return postMessage({ id, r: { ...m, h, mat } }, [m.m0.buffer, m.m1.buffer, m.nr.buffer, m.hf.buffer, h.buffer, mat.buffer]); }
-  const r = F[fn](a), tr = new Set(); const walk = o => { if (!o || typeof o !== 'object') return; if (ArrayBuffer.isView(o)) return void tr.add(o.buffer); if (o instanceof ArrayBuffer) return void tr.add(o); for (const k in o) if (k !== 'lights') walk(o[k]); }; walk(r); postMessage({ id, r }, [...tr]);
+  const r = F[fn](a), tr = new Set(); const walk = o => { if (!o || typeof o !== 'object') return; if (ArrayBuffer.isView(o)) return void tr.add(o.buffer); if (o instanceof ArrayBuffer) return void tr.add(o); for (const k in o) if (k !== 'lights' && k !== 'marks') walk(o[k]); }; walk(r); postMessage({ id, r }, [...tr]);
 };
 void buffersOf;

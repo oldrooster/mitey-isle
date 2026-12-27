@@ -27,7 +27,7 @@ export class Kit {
     this.P = new Buf(Float32Array); this.N = new Buf(Int8Array); this.C = new Buf(Uint8Array); this.U = new Buf(Float32Array); this.X = new Buf(Uint8Array); this.I = new Buf(Uint32Array);
     this.cP = new Buf(Float32Array, 1024); this.cI = new Buf(Uint32Array, 1024); this.cT = new Buf(Uint8Array, 1024);
     this.m = new Matrix4(); this.stack = []; this.lights = [];
-    this.col = [1, 1, 1]; this.lay = 17; this.o = {};
+    this.col = [1, 1, 1]; this.lay = 17; this.o = {}; this.marks = []; this.dim = 0; this.bias = 0;
   }
   // --- state
   mat(layer, color) { this.lay = LAYER[layer]; this.tile = TILE[layer]; if (color !== undefined) this.col = hex(color); return this; }
@@ -36,13 +36,17 @@ export class Kit {
   pop() { this.m = this.stack.pop(); return this; }
   at(x, y, z, ry, rx, rz, s, fn) { if (typeof rx === 'function') { fn = rx; rx = rz = 0; s = 1; } this.push(x, y, z, ry, rx, rz, s); fn(this); this.pop(); return this; }
   light(x, y, z, color = 0xffb45a, size = 1, flicker = 1) { v.set(x, y, z).applyMatrix4(this.m); this.lights.push({ x: v.x, y: v.y, z: v.z, color, size, flicker }); }
+  mark(type, data = {}) { const e = this.m.elements; v.set(0, 0, 0).applyMatrix4(this.m); this.marks.push({ ...data, type, x: v.x, y: v.y, z: v.z, yaw: Math.atan2(e[8], e[10]), s: Math.hypot(e[0], e[1], e[2]) }); return this; } // doors, rooms, people
+  // no two pieces share a plane: each one is a couple of millimetres bigger than the last, so
+  // flush faces never fight over the same depth
+  eps(min) { this.bias = (this.bias + 1) % 17; return Math.min(this.bias * .0018, min * .08); }
   // --- core
   mesh(P, N, I, o = {}) { // P,N flat arrays; I triangle list
     if (o.detail && this.lod) return this;
     const base = this.P.n / 3, m = this.m, cnt = P.length / 3, vary = 1 + (this.r() - .5) * (o.vary ?? .14), hs = o.hue ? hex(o.hue) : null;
     let y0 = 1e9, y1 = -1e9; if (o.ao || o.top) for (let i = 1; i < P.length; i += 3) { if (P[i] < y0) y0 = P[i]; if (P[i] > y1) y1 = P[i]; }
     const e = o.glow ? Math.round(clamp(o.glow) * 255) : 0, k = 1 / (o.tile || this.tile || 3), top = o.top !== undefined ? hex(o.top) : null, off = this.r() * 7;
-    const col = o.color !== undefined ? hex(o.color) : this.col, lay = o.layer ? LAYER[o.layer] : this.lay;
+    const col = o.color !== undefined ? hex(o.color) : this.col, lay = o.layer ? LAYER[o.layer] : this.lay, und = o.under ?? this.dim;
     for (let i = 0; i < cnt; i++) {
       const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2], a = N[i * 3], b = N[i * 3 + 1], c = N[i * 3 + 2];
       v.set(x, y, z).applyMatrix4(m); n.set(a, b, c).transformDirection(m);
@@ -56,7 +60,7 @@ export class Kit {
         if (o.vert) { ax > az ? this.U.push2(y * k, z * k + off) : this.U.push2(y * k, x * k + off); }
         else if (ay > ax && ay > az) this.U.push2(x * k + off, z * k); else if (ax > az) this.U.push2(z * k + off, y * k); else this.U.push2(x * k + off, y * k); }
       const s = o.sway ? (typeof o.sway === 'function' ? o.sway(x, y, z) : o.sway) : 0;
-      this.X.push4(lay, clamp(s) * 255, (o.gloss || 0) * 255, o.under ? 255 : 0);
+      this.X.push4(lay, clamp(s) * 255, (o.gloss || 0) * 255, clamp(typeof und === 'function' ? und(x, y, z, a, b, c) : +und) * 255);
     }
     const p = P, det = o.keep;
     for (let i = 0; i < I.length; i += 3) { // auto-orient by vertex normals so primitives can't be inside out
@@ -83,8 +87,8 @@ export class Kit {
   // --- primitives. boxes/cylinders sit on y (their base)
   box(x, y, z, w, h, d, o = {}) {
     if (o.detail && this.lod) return this;
-    const b = this.lod || o.bev === 0 ? 0 : Math.min(o.bev ?? .05, w * .3, h * .3, d * .3), tp = o.taper ?? 1, tz = o.taperZ ?? tp, j = o.jit || 0, ry = o.ry || 0, rx = o.rx || 0, rz = o.rz || 0;
-    const P = [], N = [], I = [], W = w / 2, H = h / 2, D = d / 2, faces = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]], id = {};
+    const b = this.lod || o.bev === 0 ? 0 : Math.min(o.bev ?? .05, w * .3, h * .3, d * .3), tp = o.taper ?? 1, tz = o.taperZ ?? tp, j = o.jit || 0, ry = o.ry || 0, rx = o.rx || 0, rz = o.rz || 0, ep = this.eps(Math.min(w, h, d));
+    const P = [], N = [], I = [], W = w / 2 + ep, H = h / 2 + ep, D = d / 2 + ep, H0 = h / 2, faces = [[0, 1], [0, -1], [1, 1], [1, -1], [2, 1], [2, -1]], id = {};
     const J = {}; const jit = (sx, sy, sz) => { const k = sx + ',' + sy + ',' + sz; return J[k] || (J[k] = [(this.r() - .5) * j, (this.r() - .5) * j, (this.r() - .5) * j]); };
     for (const [ax, s] of faces) {
       const c = [];
@@ -92,7 +96,7 @@ export class Kit {
         const sg = ax === 0 ? [s, p, q] : ax === 1 ? [p, s, q] : [p, q, s], e = [W, H, D].map((v, i) => i === ax ? v : v - b), t = jit(...sg);
         const f = sg[1] > 0 ? [tp, tz] : [1, 1];
         const px = sg[0] * e[0] * f[0] + t[0], py = sg[1] * e[1] + t[1], pz = sg[2] * e[2] * f[1] + t[2];
-        c.push(P.length / 3); id[ax + '|' + sg] = P.length / 3; P.push(px, py + H, pz); N.push(ax === 0 ? s : 0, ax === 1 ? s : 0, ax === 2 ? s : 0);
+        c.push(P.length / 3); id[ax + '|' + sg] = P.length / 3; P.push(px, py + H0, pz); N.push(ax === 0 ? s : 0, ax === 1 ? s : 0, ax === 2 ? s : 0);
       }
       I.push(c[0], c[1], c[2], c[0], c[2], c[3]);
     }
@@ -107,7 +111,7 @@ export class Kit {
     }
     const coll = o.collide ?? (this.solidDefault && !o.detail && !o.sway);
     this.push(x, y, z, ry, rx, rz); this.mesh(P, N, I, { ...o, collide: false });
-    if (coll) { const c = [], K = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]; for (const Y of [0, 1]) for (const [a, e] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) c.push(a * W * (Y ? tp : 1), Y * h, e * D * (Y ? tz : 1)); this.collider(c, K, o.tag || 0); }
+    if (coll) { const c = [], K = [0, 2, 1, 0, 3, 2, 4, 5, 6, 4, 6, 7, 0, 1, 5, 0, 5, 4, 1, 2, 6, 1, 6, 5, 2, 3, 7, 2, 7, 6, 3, 0, 4, 3, 4, 7]; for (const Y of [0, 1]) for (const [a, e] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) c.push(a * (w / 2) * (Y ? tp : 1), Y * h, e * (d / 2) * (Y ? tz : 1)); this.collider(c, K, o.tag || 0); }
     return this.pop();
   }
   beam(a, b, w, h = w, o = {}) { // box from point a to b
@@ -118,7 +122,7 @@ export class Kit {
   cyl(x, y, z, rb, rt, h, seg = 10, o = {}) { return this.lathe(x, y, z, [[rb, 0], [rt, h]], seg, o); }
   lathe(x, y, z, prof, seg = 12, o = {}) { // profile [[r,y],...] bottom to top
     if (o.detail && this.lod) return this; if (this.lod) seg = Math.max(5, seg >> 1);
-    const P = [], N = [], I = [], uv = [], arc = o.arc ?? Math.PI * 2, a0 = o.a0 || 0, rot = o.square ? Math.PI / 4 : 0, flat = o.flat; let len = 0;
+    const P = [], N = [], I = [], uv = [], arc = o.arc ?? Math.PI * 2, a0 = o.a0 || 0, rot = o.square ? Math.PI / 4 : 0, flat = o.flat, ep = o.open || prof[prof.length - 1][0] < .02 ? 0 : this.eps(prof[prof.length - 1][0]); let len = 0; if (ep) { prof = prof.map(p => p.slice()); const e = prof[prof.length - 1], q = prof[prof.length - 2]; if (e[1] !== q[1]) e[1] += ep; }
     const ring = (r, yy, nr, ny, u) => { const s = P.length / 3; for (let i = 0; i <= seg; i++) { const a = a0 + rot + i / seg * arc, c = Math.sin(a), d = Math.cos(a); P.push(c * r, yy, d * r); N.push(c * nr, ny, d * nr); uv.push(i / seg * Math.max(...prof.map(p => p[0])) * arc, u); } return s; };
     for (let k = 0; k < prof.length - 1; k++) {
       const [r0, y0] = prof[k], [r1, y1] = prof[k + 1], l = Math.hypot(r1 - r0, y1 - y0); if (!l) continue; const nr = (y1 - y0) / l, ny = (r0 - r1) / l;
@@ -175,7 +179,7 @@ export class Kit {
     return this.mesh(P, N, I, { uv, ...o });
   }
   prism(pts, depth, o = {}) { // extrude a convex-ish 2D (x,y) outline along z, centred
-    if (o.detail && this.lod) return this; const P = [], N = [], I = [], d = depth / 2, c = pts.length; let ar = 0; for (let i = 0; i < c; i++) { const a = pts[i], b = pts[(i + 1) % c]; ar += a[0] * b[1] - b[0] * a[1]; } const sg = Math.sign(ar);
+    if (o.detail && this.lod) return this; const P = [], N = [], I = [], d = depth / 2 + this.eps(depth), c = pts.length; let ar = 0; for (let i = 0; i < c; i++) { const a = pts[i], b = pts[(i + 1) % c]; ar += a[0] * b[1] - b[0] * a[1]; } const sg = Math.sign(ar);
     for (const s of [1, -1]) { const b = P.length / 3; for (const p of pts) { P.push(p[0], p[1], s * d); N.push(0, 0, s); } for (let i = 1; i < c - 1; i++) I.push(b, b + i, b + i + 1); }
     for (let i = 0; i < c; i++) { const a = pts[i], b = pts[(i + 1) % c], l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1, nx = (b[1] - a[1]) / l * sg, ny = -(b[0] - a[0]) / l * sg, s = P.length / 3; P.push(a[0], a[1], d, b[0], b[1], d, b[0], b[1], -d, a[0], a[1], -d); for (let k = 0; k < 4; k++) N.push(nx, ny, 0); I.push(s, s + 1, s + 2, s, s + 2, s + 3); }
     return this.mesh(P, N, I, o);
@@ -203,7 +207,7 @@ export class Kit {
   }
   // --- output
   done(collide = true) {
-    const out = { position: this.P.done(), normal: this.N.done(), color: this.C.done(), uv: this.U.done(), misc: this.X.done(), index: this.I.done(), lights: this.lights };
+    const out = { position: this.P.done(), normal: this.N.done(), color: this.C.done(), uv: this.U.done(), misc: this.X.done(), index: this.I.done(), lights: this.lights, marks: this.marks };
     if (collide && this.cI.n) { out.cpos = this.cP.done(); out.cindex = this.cI.done(); out.ctag = this.cT.done(); }
     return out;
   }
