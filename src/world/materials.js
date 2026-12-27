@@ -50,7 +50,7 @@ export function propMaterial({ fade = 0, hq = true, side = THREE.FrontSide, ghos
         float under = max( step( 128., vMisc.w ), uCave ); gSun = 1. - under; gAmb = 1. - under * .72;`)
       .replace('#include <normal_fragment_maps>', `
         #ifdef HQ
-          { float hgt = tx.g * .05; vec3 dpx = dFdx( - vViewPosition ), dpy = dFdy( - vViewPosition ); vec3 r1 = cross( dpy, normal ), r2 = cross( normal, dpx ); float det = dot( dpx, r1 ); vec3 gr = sign( det ) * ( dFdx( hgt ) * r1 + dFdy( hgt ) * r2 ); normal = normalize( abs( det ) * normal - gr * smoothstep( 40., 12., length( vViewPosition ) ) ); }
+          float bl = floor( vMisc.x + .5 ); if ( bl != 11. && bl != 13. && bl != 17. && bl != 14. ) { float hgt = tx.g * .035; vec3 dpx = dFdx( - vViewPosition ), dpy = dFdy( - vViewPosition ); vec3 r1 = cross( dpy, normal ), r2 = cross( normal, dpx ); float det = dot( dpx, r1 ); vec3 gr = sign( det ) * ( dFdx( hgt ) * r1 + dFdy( hgt ) * r2 ); normal = normalize( abs( det ) * normal - gr * smoothstep( 26., 7., length( vViewPosition ) ) ); }
         #endif`)
       .replace('#include <aomap_fragment>', `
         { vec3 V = normalize( vViewPosition ), Lv = normalize( ( viewMatrix * vec4( uSun, 0. ) ).xyz ); float gl = vMisc.z / 255., rim = pow( 1. - saturate( dot( normal, V ) ), 3. );
@@ -82,7 +82,7 @@ export function terrainMaterial(hq = 2) {
         vec4 nz = texture2D( uNoise, vWp.xz * .011 ), nf = texture2D( uNoise, vWp.xz * .067 ); tuv += ( nf.rg - .5 ) * .0009;
         vec4 w0 = texture2D( uMat0, tuv ), w1 = texture2D( uMat1, tuv ), nm = texture2D( uNrm, tuv ); gN = vec3( nm.x * 2. - 1., 0., nm.y * 2. - 1. ); gN.y = sqrt( max( .02, 1. - dot( gN.xz, gN.xz ) ) );
         gDx = dFdx( vWp.xz ); gDy = dFdy( vWp.xz ); gZx = dFdx( vWp.zy ); gZy = dFdy( vWp.zy ); gXx = dFdx( vWp.xy ); gXy = dFdy( vWp.xy );
-        float W[8]; W[0] = w0.x; W[1] = w0.y; W[2] = w0.z; W[3] = w0.w; W[4] = w1.x; W[5] = w1.y; W[6] = w1.z; W[7] = w1.w; float TL[8]; TL[0] = .21; TL[1] = .3; TL[2] = .26; TL[3] = .1; TL[4] = .11; TL[5] = .16; TL[6] = .2; TL[7] = .24;
+        float W[8]; W[0] = w0.x; W[1] = w0.y; W[2] = w0.z; W[3] = w0.w; W[4] = w1.x; W[5] = w1.y; W[6] = w1.z; W[7] = w1.w; float TL[8]; TL[0] = .21; TL[1] = .17; TL[2] = .26; TL[3] = .1; TL[4] = .11; TL[5] = .16; TL[6] = .2; TL[7] = .24;
         vec3 acc = vec3( 0. ); float sum = 0.; gH = 0.; float dist = length( vViewPosition );
         for ( int i = 0; i < 8; i ++ ) { float w = W[i]; if ( w < .035 ) continue; vec3 t; bool rk = i == 3 || i == 4;
           #if TQ > 0
@@ -105,7 +105,7 @@ export function terrainMaterial(hq = 2) {
       .replace('#include <normal_fragment_begin>', 'float faceDirection = 1.; vec3 normal = normalize( ( viewMatrix * vec4( gN, 0. ) ).xyz ); vec3 nonPerturbedNormal = normal;')
       .replace('#include <normal_fragment_maps>', `
         #if TQ > 1
-          { float hgt = gH * .22; vec3 dpx = dFdx( - vViewPosition ), dpy = dFdy( - vViewPosition ); vec3 r1 = cross( dpy, normal ), r2 = cross( normal, dpx ); float det = dot( dpx, r1 ); vec3 gr = sign( det ) * ( dFdx( hgt ) * r1 + dFdy( hgt ) * r2 ); normal = normalize( abs( det ) * normal - gr * smoothstep( 60., 15., dist ) ); }
+          { float hgt = gH * .2 * ( w0.w + w1.x + w0.x * .35 + w1.w * .3 ); vec3 dpx = dFdx( - vViewPosition ), dpy = dFdy( - vViewPosition ); vec3 r1 = cross( dpy, normal ), r2 = cross( normal, dpx ); float det = dot( dpx, r1 ); vec3 gr = sign( det ) * ( dFdx( hgt ) * r1 + dFdy( hgt ) * r2 ); normal = normalize( abs( det ) * normal - gr * smoothstep( 40., 10., dist ) ); }
         #endif`)
       .replace('#include <aomap_fragment>', `{ vec3 V = normalize( vViewPosition ); float sn = w1.y; if ( sn > .3 && dist < 80. ) { float sp = step( .985, texture2D( uNoise, vWp.xz * 1.7 + V.xy * .15 ).a ); reflectedLight.directDiffuse += sp * uSunC * sn * .8; } }`);
   };
