@@ -10,6 +10,8 @@
     "bake": "node tools/bake.mjs"
   },
   "dependencies": {
+    "@fontsource/alegreya": "^6.0.1",
+    "@fontsource/almendra": "^6.0.0",
     "fflate": "^0.8.4",
     "three": "^0.188.0",
     "three-mesh-bvh": "^0.10.1"

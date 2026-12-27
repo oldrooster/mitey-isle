@@ -1,4 +1,7 @@
-:root { --ink: #43301c; --ink2: #755a38; --paper: #f1e2bf; --paper2: #dfc797; --sea: #1d6f8c; --red: #b3283a; --gold: #e5ad35; --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); font-family: "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; color: var(--ink); }
+@font-face { font-family: Almendra; font-weight: 700; font-display: swap; src: url(@fontsource/almendra/files/almendra-latin-700-normal.woff2) format("woff2"); }
+@font-face { font-family: Alegreya; font-weight: 500; font-display: swap; src: url(@fontsource/alegreya/files/alegreya-latin-500-normal.woff2) format("woff2"); }
+@font-face { font-family: Alegreya; font-weight: 700; font-display: swap; src: url(@fontsource/alegreya/files/alegreya-latin-700-normal.woff2) format("woff2"); }
+:root { --ink: #43301c; --ink2: #755a38; --paper: #f1e2bf; --paper2: #dfc797; --sea: #1d6f8c; --red: #b3283a; --gold: #e5ad35; --sl: env(safe-area-inset-left, 0px); --sr: env(safe-area-inset-right, 0px); --st: env(safe-area-inset-top, 0px); --sb: env(safe-area-inset-bottom, 0px); font-family: Alegreya, "Iowan Old Style", "Palatino Linotype", Palatino, "Book Antiqua", Georgia, serif; color: var(--ink); }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--sea); overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; position: fixed; inset: 0; }
 [hidden] { display: none !important; }
@@ -34,3 +37,6 @@ fieldset { border: 0; border-top: 2px solid var(--paper2); margin: 0 0 12px; pad
 #map-card { position: absolute; background: var(--paper); padding: 12px 16px 14px; border-radius: 8px; box-shadow: 0 0 0 2px var(--ink2), 0 6px 18px #0007; width: 230px; text-align: center; transform: translate(-50%, 12px); z-index: 3; } #map-card.up { transform: translate(-50%, calc(-100% - 44px)); } #map-card strong { display: block; font-size: 19px; line-height: 1.15; } #map-card span { display: block; font-size: 15px; color: var(--ink2); margin: 4px 0 10px; }
 @media (max-height: 520px) { #mini { width: 84px; height: 84px; } #count { top: calc(108px + var(--st)); width: 84px; font-size: 12px; } #pad { transform: scale(.84); transform-origin: 100% 100%; } .parch { padding: 16px 22px; } h2 { font-size: 26px; margin-bottom: 10px; } }
 @media (prefers-reduced-motion: reduce) { #banner, #fade { transition: opacity .2s; } }
+
+h1, h2, #banner strong { font-family: Almendra, Alegreya, Georgia, serif; font-weight: 700; }
+:root { font-weight: 500; }

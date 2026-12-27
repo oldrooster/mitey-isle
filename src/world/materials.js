@@ -46,6 +46,9 @@ export function propMaterial({ fade = 0, hq = true, side = THREE.FrontSide, ghos
         #endif
         vWp = w4.xyz;`);
     s.fragmentShader = HEAD_F + s.fragmentShader.replace('#include <color_fragment>', `
+        #ifdef FADE
+          { float cd = distance( cameraPosition, vWp ); if ( cd < 3. && fract( 52.9829189 * fract( dot( gl_FragCoord.xy, vec2( .06711056, .00583715 ) ) ) ) > smoothstep( 1.1, 3., cd ) ) discard; }
+        #endif
         vec3 tx = texture( uTex, vec3( vUv2, floor( vMisc.x + .5 ) ) ).rgb; diffuseColor.rgb *= vColor.rgb * tx * 2.;
         float under = max( step( 128., vMisc.w ), uCave ); gSun = 1. - under; gAmb = 1. - under * .72;`)
       .replace('#include <normal_fragment_maps>', `
