@@ -23,9 +23,9 @@ void main() {
   float fr = pow( 1. - max( dot( N, V ), 0. ), 4. ); vec3 R = reflect( - V, N ); vec3 sky = pow( mix( uFogC, uZen, smoothstep( 0., .6, R.y ) ), vec3( 2.2 ) ); c = mix( c, sky, clamp( fr * .75 + .05, 0., .72 ) * ( 1. - uUnder ) );
   vec3 H = normalize( uSun + V ); float sp = pow( max( dot( N, H ), 0. ), 260. ) * 2.2 + pow( max( dot( normalize( N + vec3( ( n2.r - .5 ) * .5, 0., ( n1.b - .5 ) * .5 ) ), H ), 0. ), 90. ) * step( .57, n2.r ) * .9; c += sp * uSunC * smoothstep( -.02, .1, uSun.y );
   // foam: a lapping edge, a second travelling line, and whitecaps offshore
-  float lap = sin( uTime * .9 + n3.r * 9. ) * .5 + .5, e = d + ( n1.r - .5 ) * .9; float foam = smoothstep( .34 + lap * .25, .12, e ) * .95; float ln = abs( e - ( .75 + lap * .6 ) ); foam += smoothstep( .13, .03, ln ) * step( .42, n2.g ) * .7; foam += smoothstep( .72, .8, n1.r * .55 + n2.r * .45 ) * smoothstep( 7., 16., d ) * .4 * near; foam *= 1. - mud * .8; foam = clamp( foam, 0., 1. );
+  float lap = sin( uTime * .9 + n3.r * 9. ) * .5 + .5, e = d + ( n1.r - .5 ) * .9; float foam = smoothstep( .34 + lap * .25, .12, e ) * .95; float ln = abs( e - ( .75 + lap * .6 ) ); foam += smoothstep( .13, .03, ln ) * step( .42, n2.g ) * .7; foam += smoothstep( .72, .8, n1.r * .55 + n2.r * .45 ) * smoothstep( 7., 16., d ) * .4 * near * smoothstep( .1, .8, sin( p.x * .031 + 2.3 * sin( p.y * .017 + uTime * .05 ) ) * sin( p.y * .023 + 1.7 * sin( p.x * .013 ) ) + n3.g * .6 ); foam *= 1. - mud * .8; foam = clamp( foam, 0., 1. );
   c = mix( c, vec3( .97, 1., 1. ) * max( lit * 1.25, vec3( .12 ) ), foam );
-  float a = mix( .28, .97, 1. - exp( - d * mix( .30, 1.4, mud ) ) ); a = max( a, fr * .8 ); a = max( a, foam ); a *= smoothstep( 0., .1, d + foam * .05 ); a = max( a, smoothstep( 60., 400., dist ) * .92 * step( .06, d ) ); if ( uUnder > .5 ) a = .82;
+  float a = mix( .16, .96, 1. - exp( - d * mix( .17, 1.4, mud ) ) ); a = max( a, fr * .8 ); a = max( a, foam ); a *= smoothstep( 0., .1, d + foam * .05 ); a = max( a, smoothstep( 60., 400., dist ) * .92 * step( .06, d ) ); if ( uUnder > .5 ) a = .82;
   c = pow( clamp( c, 0., 1. ), vec3( 1. / 2.2 ) ); float f = 1. - exp( - pow( dist / uFar, 1.35 ) * 2.4 ); c = mix( c, uFogC, f ); gl_FragColor = vec4( c, a ); }`;
 export class Water {
   constructor(scene) {

@@ -256,8 +256,10 @@ export function blocked(x, z, pad = 0) {
 // village houses: px, py, size, style
 export const HOUSES = [
   [408, 660, 1, 0], [406, 688, .85, 1], [452, 632, 1.15, 2], [493, 603, 1.25, 3], [496, 630, .95, 0], [520, 620, .85, 1], [442, 660, .7, 1],
-  [592, 616, .95, 0], [620, 630, 1.2, 2], [655, 640, 1, 0], [668, 668, .85, 1], [604, 594, .8, 1], [640, 612, .8, 0], [400, 712, .75, 1]
-].map(h => { const [x, z] = W(h[0], h[1]); const [bx, bz] = W(545, 690); return { x, z, s: h[2], style: h[3], rot: Math.atan2(bx - x, bz - z) }; });
+  [592, 616, .95, 0], [620, 630, 1.2, 2], [655, 640, 1, 0], [668, 668, .85, 1], [604, 594, .8, 1], [640, 612, .8, 0], [400, 712, .75, 1],
+  [430, 692, 1.1, 2, -1.95], [640, 650, .94, 1, -.71], [586, 630, 1.05, 1, -.19], [656, 660, .87, 1, -.91], [664, 676, 1, 1, -1.24], [626, 643, .91, 2, -.55], [435, 686, .91, 1, -2.17], [416, 681, .9, 1, 1.04], [553, 584, 1, 1, .79],
+  [428, 702, 1, 0, -1.67], [407, 707, .82, 0, 1.67], [668, 682, .89, 0, -1.38], [457, 651, 1.02, 2, .61], [582, 589, .87, 0, -2.71], [431, 665, .97, 0, .74], [601, 645, .79, 1, 2.77], [431, 715, 1.02, 1, -1.13], [600, 632, .82, 0, -.34]
+].map(h => { const [x, z] = W(h[0], h[1]); const [bx, bz] = W(545, 690); return { x, z, s: h[2], style: h[3], rot: h[4] ?? Math.atan2(bx - x, bz - z) }; });
 export const DOCKS = [[500, 652, 505, 688], [546, 640, 548, 672], [590, 648, 586, 684], [458, 688, 478, 696]].map(d => [W(d[0], d[1]), W(d[2], d[3])]);
 export const BOAT_MOORINGS = [[516, 680, 0], [748, 616, 2], [152, 182, 0], [968, 162, 3], [1070, 470, 1.6], [120, 520, 4.7], [900, 590, 2]].map(m => [...W(m[0], m[1]), m[2]]);
 
@@ -267,8 +269,8 @@ export const LANDMARKS = [
   L('port', 'Port Smuggler', 'cove', 545, 640, 545, 634, 55), L('lighthouse', 'Old Lighthouse', 'cove', 428, 730, 424, 722, 30), L('light2', 'Little Lighthouse', 'cove', 655, 713, 657, 702, 28),
   L('camp', "Wanderer's Camp", 'plains', 612, 541, 606, 547, 25), L('southgate', 'Labyrinth South Gate', 'plains', 577, 516, 577, 521, 28), L('citadel', 'Heart of the Labyrinth', 'plains', 577, 425, 577, 447, 40), L('northgate', 'Labyrinth North Gate', 'plains', 577, 336, 577, 330, 28),
   L('monument', 'The Frozen Monolith', 'peaks', 645, 212, 639, 215, 28), L('lodge', "Miners' Lodge", 'peaks', 524, 204, 534, 204, 28), L('observatory', 'Observatory Summit', 'peaks', 606, 168, 607, 173, 28), L('summit', 'Top of the World', 'peaks', 576, 180, 578, 181, 12),
-  L('canyon', 'Canyon Floor', 'canyon', 334, 325, 334, 325, 30), L('mineyard', 'Forgotten Mines', 'canyon', 262, 270, 256, 276, 32), L('lowermine', 'Lower Diggings', 'canyon', 238, 374, 250, 380, 26), L('eastmine', 'East Shaft', 'canyon', 418, 392, 424, 399, 26), L('bridge', 'Rickety Bridge', 'canyon', 298, 270, 293, 271, 20),
-  L('oasis', 'Desert Oasis', 'dunes', 312, 522, 335, 503, 60), L('desertruin', 'Sunken Colonnade', 'dunes', 200, 455, 208, 476, 40), L('deserttemple', 'Temple of the Sun', 'dunes', 230, 625, 240, 603, 40), L('tomb', "Smuggler's Tomb", 'dunes', 360, 458, 360, 474, 24), L('smugglercave', "Smuggler's Tunnel", 'dunes', 424, 498, 424, 490, 20),
+  L('canyon', 'Canyon Floor', 'canyon', 334, 325, 334, 325, 30), L('mineyard', 'Forgotten Mines', 'canyon', 262, 270, 256, 276, 32), L('lowermine', 'Lower Diggings', 'canyon', 238, 374, 250, 380, 26), L('eastmine', 'East Shaft', 'canyon', 418, 392, 424, 399, 26), L('bridge', 'Rickety Bridge', 'canyon', 304, 269.7, 297.6, 270.1, 20),
+  L('oasis', 'Desert Oasis', 'dunes', 312, 522, 335, 503, 60), L('desertruin', 'Sunken Colonnade', 'dunes', 200, 455, 206, 469, 40), L('deserttemple', 'Temple of the Sun', 'dunes', 230, 625, 240, 642, 42), L('tomb', "Smuggler's Tomb", 'dunes', 360, 458, 360, 474, 24), L('smugglercave', "Smuggler's Tunnel", 'dunes', 424, 498, 424, 490, 20),
   L('swampgate', 'Lantern Boardwalk', 'swamp', 757, 325, 750, 329, 25), L('witch', "The Witch's Hut", 'swamp', 868, 262, 862, 256, 24), L('greattree', 'The Whispering Tree', 'swamp', 905, 212, 893, 219, 42), L('drowned', 'Drowned Ruins', 'swamp', 888, 322, 880, 327, 28),
   L('pyramid', 'The Great Pyramid', 'jungle', 945, 415, 945, 441, 60), L('junglegate', 'Jungle Gate', 'jungle', 772, 520, 776, 510, 22), L('dome', 'Temple of Leaves', 'jungle', 790, 456, 790, 446, 24), L('columns', 'Whispering Columns', 'jungle', 922, 508, 915, 500, 24), L('gatetemple', 'Serpent Temple', 'jungle', 968, 494, 966, 482, 24),
   L('beach', 'Castaway Beach', 'reef', 742, 612, 742, 607, 26), L('wreck', 'Wreck of the Salty Mite', 'reef', 852, 628, 842, 574, 38), L('grotto', 'Sunken Grotto', 'reef', 945, 645, 972, 578, 46),
