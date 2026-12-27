@@ -27,11 +27,16 @@ class Flora { // one InstancedMesh per type and LOD, refilled from the visible c
   }
   end() { for (const k in this.t) { const t = this.t[k]; for (let l = 0; l < t.m.length; l++) { const m = t.m[l]; m.count = t.n[l]; m.visible = m.count > 0; if (m.count) { m.instanceMatrix.clearUpdateRanges(); m.instanceMatrix.addUpdateRange(0, m.count * 16); m.instanceMatrix.needsUpdate = true; } } } }
 }
+// VITE_ISLAND_TEXT=1 builds read a base64 copy, for hosts that do not serve binary files
+async function fetchIsland(base) {
+  const text = import.meta.env.VITE_ISLAND_TEXT, r = await fetch(base + 'world/island.' + (text ? 'txt' : 'bin')); if (!r.ok) throw new Error('island data: ' + r.status); if (!text) return r.arrayBuffer();
+  const s = atob((await r.text()).trim()), a = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) a[i] = s.charCodeAt(i); return a.buffer;
+}
 export class World {
   constructor(scene, renderer, q) { this.scene = scene; this.renderer = renderer; this.q = q; this.chunks = new Map(); this.cells = new Map(); this.trees = new Map(); this.grass = new Map(); this.sites = SITES.map((s, i) => ({ s, i, lod: -1, want: -1, tiles: new Map(), busy: false })); this.colliders = new Map(); this.lights = []; this.busy = 0; this.group = new THREE.Group(); scene.add(this.group); this.fr = new THREE.Frustum(); this.lastRefresh = { x: 1e9, z: 0, d: new THREE.Vector3() }; this.stats = {}; }
   async init(base, progress) {
     U.uNoise.value = noiseTexture(); progress(.05, 'Unrolling the map');
-    const buf = await (await fetch(base + 'world/island.bin')).arrayBuffer(); progress(.25, 'Raising the island');
+    const buf = await fetchIsland(base); progress(.25, 'Raising the island');
     this.pool = new Pool(2); const fail = new Promise((_, no) => { this.pool.err = no; }); const copy = buf.slice(0); this.pool.call('init', { buf: copy }, 1, [copy]).then(() => { this.second = true; });
     const [m, tex] = await Promise.race([Promise.all([this.pool.call('init', { buf, main: 1 }, 0, [buf]), loadTextures(this.q.tex, base, this.renderer)]), fail]);
     this.data = new TerrainData(m.h, m.mat); U.uTex.value = tex; this.tex = this.q.tex; U.uMat0.value = dataTex(m.m0); U.uMat1.value = dataTex(m.m1); U.uNrm.value = dataTex(m.nr); U.uHeight.value = dataTex(m.hf, THREE.HalfFloatType, THREE.RedFormat, false); this.base = base;
