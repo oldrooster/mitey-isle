@@ -4,20 +4,20 @@ import { catmull } from '../core/noise.js';
 const sw = (h, k = .3) => (x, y, z) => Math.min(1, Math.max(0, y / h) ** 1.5 * k);
 const trunk = (k, pts, r0, r1, o = {}) => k.tube(catmull(pts, .9), t => r0 + (r1 - r0) * t + (t < .12 ? (r0 * .5) * (1 - t / .12) : 0), 7, { vert: true, ao: .3, ...o });
 const frond = (k, x, y, z, a, len, w, droop, o = {}) => { // arching palm/fern leaf made of two pitched halves
-  const ca = Math.cos(a), sa = Math.sin(a), n = k.lod ? 2 : 6;
-  for (const s of [1, -1]) k.grid((u, v) => { const t = v * len, wd = w * Math.sin(Math.min(1, v * 1.15 + .08) * Math.PI * .93) * (1 - ((v * n * 2) % 1) * .28 * (u > .5 ? 1 : 0)); const e = u * wd * s, py = y + Math.sin(v * 1.5) * len * .3 - v * v * droop - Math.abs(e) * .55; return [x + ca * t - sa * e, py, z + sa * t + ca * e]; }, 1, n * (k.lod ? 1 : 2), { double: true, collide: false, sway: (X, Y, Z) => Math.min(.7, Math.hypot(X - x, Z - z) / len * .5), ...o });
+  const ca = Math.cos(a), sa = Math.sin(a), n = k.lod ? 2 : o.n || 8;
+  for (const s of [1, -1]) k.grid((u, v) => { const t = v * len, wd = w * Math.sin(Math.min(1, v * 1.15 + .08) * Math.PI * .93) * (o.notch && !k.lod && Math.round(v * n) % 2 ? .66 : 1); const e = u * wd * s, py = y + Math.sin(v * 1.5) * len * .3 - v * v * droop - Math.abs(e) * .55; return [x + ca * t - sa * e, py, z + sa * t + ca * e]; }, 1, n, { double: true, collide: false, sway: (X, Y, Z) => Math.min(.7, Math.hypot(X - x, Z - z) / len * .5), ...o });
 };
 const F = {
   jungleTree(k) {
     k.mat('bark', 0x7d5f43); trunk(k, [[0, -1, 0], [.3, 3, .1], [-.1, 6.5, .3], [.2, 9.5, 0]], .5, .28);
-    if (!k.lod) for (let i = 0; i < 5; i++) { const a = i * 1.26 + .3; k.prism([[.3, -.3], [1.5, -.3], [.42, 2]], .16, { ry: a, collide: false }); k.push(0, 0, 0, a); k.prism([[.25, -.4], [1.5, -.4], [.4, 2.1]], .17, { collide: false }); k.pop(); }
+    if (!k.lod) for (let i = 0; i < 5; i++) { const a = i * 1.26 + .3; k.tube([[Math.cos(a) * .28, 2.5, Math.sin(a) * .28], [Math.cos(a) * .72, .95, Math.sin(a) * .72], [Math.cos(a + .12) * 1.25, .12, Math.sin(a + .12) * 1.25], [Math.cos(a + .3) * 2.1, -.5, Math.sin(a + .3) * 2.1]], t => .2 + Math.sin(t * 3.1) * .1, 5, { vert: true, collide: false }); }
     if (!k.lod) for (const [a, h] of [[.4, 6], [2.6, 7], [4.6, 6.4]]) k.tube([[0, h, 0], [Math.cos(a) * 1.4, h + 1, Math.sin(a) * 1.4], [Math.cos(a) * 2.6, h + 2.4, Math.sin(a) * 2.6]], t => .2 - t * .1, 5, { vert: true });
     k.mat('leaves', 0x2f7a2c); const B = [[0, 10.4, 0, 3], [2.6, 9.2, .6, 2.1], [-2.3, 9.4, 1.2, 2.2], [-.4, 9, -2.5, 2.2], [1.2, 8.7, 2.4, 1.9], [.6, 12.1, -.4, 2]];
     for (const [x, y, z, r] of k.lod > 1 ? B.slice(0, 1).map(b => [0, 10, 0, 4.4]) : B) k.leafy(x, y, z, r, 46, { leaf: .75, top: 0x74b53c, s: [1, .72, 1], sway: .14, seg: k.lod ? 10 : 9 });
   },
   jungleTall(k) {
     k.mat('bark', 0x8d7355); trunk(k, [[0, -1, 0], [-.2, 5, 0], [.3, 10, .2], [0, 15, 0]], .55, .25);
-    if (!k.lod) for (let i = 0; i < 4; i++) { k.push(0, 0, 0, i * 1.57 + .5); k.prism([[.3, -.5], [2, -.5], [.4, 3]], .18, { collide: false }); k.pop(); }
+    if (!k.lod) for (let i = 0; i < 4; i++) { const a = i * 1.57 + .5; k.tube([[Math.cos(a) * .3, 3.2, Math.sin(a) * .3], [Math.cos(a) * .85, 1.1, Math.sin(a) * .85], [Math.cos(a + .1) * 1.5, .15, Math.sin(a + .1) * 1.5], [Math.cos(a + .25) * 2.5, -.6, Math.sin(a + .25) * 2.5]], t => .22 + Math.sin(t * 3.1) * .12, 5, { vert: true, collide: false }); }
     k.mat('leaves', 0x296b35); for (const [x, y, z, r] of k.lod > 1 ? [[0, 15.4, 0, 4.6]] : [[0, 15.8, 0, 3], [2.4, 14.8, .8, 2.2], [-2.2, 15, -.8, 2.3], [.2, 14.4, -2.4, 2], [-.6, 14.6, 2.3, 2]]) k.leafy(x, y, z, r, 40, { leaf: .8, top: 0x5fa838, s: [1.1, .5, 1.1], sway: .16 });
     if (!k.lod) { k.mat('leaves', 0x4d8a35); for (let i = 0; i < 6; i++) { const a = i * 1.05, r = 1.6 + (i % 3) * .5; k.tube([[Math.cos(a) * r, 14.6, Math.sin(a) * r], [Math.cos(a) * r * 1.1, 11, Math.sin(a) * r * 1.1], [Math.cos(a) * r, 8 + i % 3, Math.sin(a) * r]], .05, 3, { sway: .3, collide: false }); } }
   },
@@ -35,7 +35,7 @@ const F = {
   },
   palm(k) {
     k.mat('bark', 0xa5835a); const pts = [[0, -1, 0], [.25, 2, 0], [.9, 4.6, .1], [1.9, 7, .2]]; k.tube(catmull(pts, k.lod ? 3 : .55), t => .3 - t * .14 + (t < .1 ? .16 * (1 - t * 10) : 0) + (k.lod ? 0 : (Math.round(t * 16) % 2) * .025), 7, { ao: .25 });
-    const n = k.lod > 1 ? 5 : k.lod ? 8 : 10; for (let i = 0; i < n; i++) { k.mat('leaves', i % 2 ? 0x5a9a3c : 0x4a8a38); frond(k, 1.9, 7, .2, i / n * 6.28 + (i % 2) * .25, 3.5 + (i % 3) * .4, .55, 1.7 + (i % 3) * .75, { top: 0x8cc04c }); }
+    const n = k.lod > 1 ? 5 : k.lod ? 8 : 10; for (let i = 0; i < n; i++) { k.mat('leaves', i % 2 ? 0x5a9a3c : 0x4a8a38); frond(k, 1.9, 7, .2, i / n * 6.28 + (i % 2) * .25, 3.5 + (i % 3) * .4, .55, 1.7 + (i % 3) * .75, { top: 0x8cc04c, notch: 1, n: 10 }); }
     if (!k.lod) { k.mat('paint', 0x6b4a2c); for (const a of [0, 2.1, 4.2]) k.sphere(1.9 + Math.cos(a) * .3, 6.75, .2 + Math.sin(a) * .3, .19, { seg: 7 }); }
   },
   cypress(k) { // swamp tree: flared roots, flat dark crown, hanging moss
@@ -48,8 +48,8 @@ const F = {
   cactus(k) { k.mat('cloth', 0x5d8f4a); const rib = (X, Y, Z, i) => i % 2 ? .75 : 1.1; k.lathe(0, -.5, 0, [[.34, 0], [.42, 1.4], [.4, 3], [.28, 3.7], [.05, 3.95]], 12, { shade: rib }); for (const [a, h, l] of [[.4, 1.4, 1.3], [3.4, 1.9, .9]]) k.tube(catmull([[0, h, 0], [Math.cos(a) * .7, h + .05, Math.sin(a) * .7], [Math.cos(a) * .85, h + .5, Math.sin(a) * .85], [Math.cos(a) * .85, h + l, Math.sin(a) * .85]], .3), t => t > .93 ? .1 : .24, 8, { shade: rib }); if (!k.lod) k.mat('paint', 0xf07aa8).sphere(0, 3.5, 0, .16, { s: [1, .6, 1], seg: 6 }).sphere(.86, 2.4, .32, .11, { s: [1, .6, 1], seg: 6 }); },
   bush(k) { k.mat('leaves', 0x4a8a34); for (const [x, y, z, r] of k.lod ? [[0, .5, 0, 1.1]] : [[0, .6, 0, .85], [.8, .4, .2, .6], [-.6, .4, .5, .65]]) k.leafy(x, y, z, r, 30, { leaf: .34, top: 0x8dbf4a, s: [1, .8, 1], sway: .06 }); },
   berryBush(k) { F.bush(k); if (!k.lod) { k.mat('paint', 0xd6385a); for (let i = 0; i < 12; i++) { const a = i * 2.4, r = .75 + (i % 3) * .15; k.sphere(Math.cos(a) * r, .55 + (i % 4) * .17, Math.sin(a) * r * .9, .07, { seg: 5 }); } } },
-  fern(k) { k.mat('leaves', 0x3f8a3a); const n = k.lod ? 4 : 8; for (let i = 0; i < n; i++) frond(k, 0, .05, 0, i / n * 6.28, 1.15 + (i % 2) * .25, .22, .45, { top: 0x86c455 }); },
-  banana(k) { k.mat('bark', 0x9aa055).cyl(0, -.3, 0, .16, .1, 1.7, 6); const n = k.lod ? 4 : 7; for (let i = 0; i < n; i++) { k.mat('leaves', 0x4f9a3a); frond(k, 0, 1.3, 0, i / n * 6.28, 2.1 + (i % 2) * .5, .42, 1 + (i % 3) * .4, { top: 0x9ad04f }); } },
+  fern(k) { k.mat('leaves', 0x3f8a3a); const n = k.lod ? 4 : 8; for (let i = 0; i < n; i++) frond(k, 0, .05, 0, i / n * 6.28, 1.15 + (i % 2) * .25, .22, .45, { top: 0x86c455, n: 5 }); },
+  banana(k) { k.mat('bark', 0x9aa055).cyl(0, -.3, 0, .16, .1, 1.7, 6); const n = k.lod ? 4 : 7; for (let i = 0; i < n; i++) { k.mat('leaves', 0x4f9a3a); frond(k, 0, 1.3, 0, i / n * 6.28, 2.1 + (i % 2) * .5, .42, 1 + (i % 3) * .4, { top: 0x9ad04f, n: 6 }); } },
   flower(k) { const c = [0xf5c945, 0xe8574f, 0xf6f1e4, 0xb06ad8]; for (let i = 0; i < (k.lod ? 3 : 6); i++) { const a = i * 2.4, r = .12 + i * .07, h = .3 + (i % 3) * .1, x = Math.cos(a) * r, z = Math.sin(a) * r; k.mat('leaves', 0x5a9a3c).tube([[x * .6, 0, z * .6], [x, h, z]], .014, 3, { sway: sw(.5) }); k.mat('paint', c[k.kind || 0]).lathe(x, h - .02, z, [[.02, 0], [.085, .05]], 6, { sway: () => .2 }); if (!k.lod) k.mat('paint', 0xf0a020).sphere(x, h + .035, z, .028, { seg: 5, sway: () => .2 }); } },
   flowerRed(k) { k.kind = 1; F.flower(k); }, flowerWhite(k) { k.kind = 2; F.flower(k); }, flowerPurple(k) { k.kind = 3; F.flower(k); },
   hibiscus(k) { F.bush(k); if (!k.lod) for (let i = 0; i < 9; i++) { const a = i * 2.4, r = .8, y = .5 + (i % 4) * .2; k.mat('paint', i % 3 ? 0xf0487c : 0xff9a3c).lathe(Math.cos(a) * r, y, Math.sin(a) * r, [[.03, 0], [.17, .1]], 5, { rx: .8, ry: -a + 1.57, sway: .06 }); } },

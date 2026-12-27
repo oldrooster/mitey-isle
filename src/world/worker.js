@@ -4,7 +4,7 @@ import { unzlibSync } from 'fflate';
 import { BufferGeometry, BufferAttribute, DataUtils } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { TerrainData } from './terrainData.js';
-import { X0, Z0, NX, NZ, STEP, CHUNK, SITES, regionWeights, blocked, isHole, POOLS } from './layout.js';
+import { X0, Z0, NX, NZ, STEP, CHUNK, SITES, regionWeights, blocked, isHole, POOLS, ISLETS } from './layout.js';
 import { SCATTER } from './flora.js';
 import { buildSite } from './sites/index.js';
 import { buffersOf } from './kit.js';
@@ -35,17 +35,18 @@ function chunk({ cx, cz, lod }) {
   for (const [f, flip] of [[t => [t, 0], 0], [t => [t, n], 1], [t => [0, t], 1], [t => [n, t], 0]]) { let pa = -1, pb; for (let t = 0; t <= n; t++) { const [i, j] = f(t), a = j * w + i, b = edge(i, j); if (pa >= 0) flip ? I.push(pa, pb, a, a, pb, b) : I.push(pa, a, pb, a, b, pb); pa = a; pb = b; } }
   const position = new Float32Array(P), index = new Uint16Array(I); return { position, index, lo: lo - sk, hi };
 }
-const wt = new Float32Array(8), nrm = {};
+const wt = new Float32Array(8), nrm = {}, onIslet = (x, z) => ISLETS.some(s => Math.hypot(x - s[0], z - s[1]) < s[2] * 1.5 + 8);
+const weights = (x, z, o, sh, ix = x, iz = z) => { if (onIslet(ix, iz)) { o.fill(0); o[5] = 1; return o; } return regionWeights(x, z, o, sh); };
 function scatter({ cx, cz, big }) { // one 64 m cell; big = trees (kept for the whole island)
   const ox = X0 + cx * CELL, oz = Z0 + cz * CELL, out = {}, cols = [], R = rng(cx * 7919 + cz * 104729 + (big ? 1 : 2)), taken = [];
-  regionWeights(ox + CELL / 2, oz + CELL / 2, wt, 7);
+  weights(ox + CELL / 2, oz + CELL / 2, wt, 7); if (ISLETS.some(s => Math.hypot(ox + 32 - s[0], oz + 32 - s[1]) < s[2] * 1.5 + 55)) wt[5] = 1;
   for (const s of SCATTER) {
     if (!!s.big !== !!big) continue; let m = s.reg.sea || 0; for (const k in s.reg) if (k !== 'sea') m = Math.max(m, s.reg[k] * Math.min(1, wt[k] * 1.6)); if (m < .06) continue;
     const n = Math.floor(s.d * m + R()), list = []; if (!n) continue; const sx = R() * 99;
     for (let i = 0; i < n; i++) {
       const x = ox + R() * CELL, z = oz + R() * CELL, r = R(), rot = R() * 6.283; if (s.cl && noise2(x * .045 + sx, z * .045) < .5 + r * .1) continue;
       const y = T.height(x, z); if (y < s.h[0] || y > s.h[1]) continue; T.normal(x, z, nrm, 1.5); const slope = Math.sqrt(1 - nrm.y * nrm.y) / nrm.y; if (slope > s.slope) continue;
-      regionWeights(x + fbm(x * .012, z * .012, 2) * 34, z, wt, 8); let q = y < 14 && s.reg.sea || 0; for (const k in s.reg) if (k !== 'sea') q = Math.max(q, s.reg[k] * wt[k]); if (q < .28 && q < R() * .5) continue;
+      weights(x + fbm(x * .012, z * .012, 2) * 34, z, wt, 8, x, z); let q = y < 14 && s.reg.sea || 0; for (const k in s.reg) if (k !== 'sea') q = Math.max(q, s.reg[k] * wt[k]); if (q < .28 && q < R() * .5) continue;
       if (s.mat && T.weight(s.mat[0], x, z) < s.mat[1]) continue; if (T.weight(7, x, z) > .25 || (s.notSand && T.weight(0, x, z) > .4)) continue;
       if (blocked(x, z, s.big ? 2.5 : .4) && !(y < -1 && s.cl)) continue; const sc = s.s[0] + (s.s[1] - s.s[0]) * r;
       if (POOLS.some(p => Math.hypot((x - p.x) / p.rx, (z - p.z) / p.rz) < 1.08)) continue;
