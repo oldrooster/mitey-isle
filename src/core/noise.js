@@ -42,7 +42,7 @@ export function catmull(pts, step = 6) { // smooth polyline through points of an
   const out = [], n = pts.length;
   for (let i = 0; i < n - 1; i++) {
     const p0 = pts[Math.max(0, i - 1)], p1 = pts[i], p2 = pts[i + 1], p3 = pts[Math.min(n - 1, i + 2)];
-    const k = Math.max(1, Math.ceil(Math.hypot(...p1.map((v, j) => p2[j] - v)) / step));
+    const k = Math.max(1, Math.ceil(Math.hypot(...p1.map((v, j) => p2[j] - v || 0)) / step));
     for (let s = 0; s < k; s++) {
       const t = s / k, t2 = t * t, t3 = t2 * t;
       out.push(p1.map((_, j) => 0.5 * (2 * p1[j] + (p2[j] - p0[j]) * t + (2 * p0[j] - 5 * p1[j] + 4 * p2[j] - p3[j]) * t2 + (3 * p1[j] - p0[j] - 3 * p2[j] + p3[j]) * t3)));
