@@ -38,7 +38,7 @@ function resize() { const w = innerWidth, h = innerHeight; renderer.setPixelRati
 function applyQuality(first) {
   q = preset(); dpr = Math.min(devicePixelRatio || 1, q.dpr); sky.far = q.far; renderer.shadowMap.enabled = q.shadow > 0; sky.setShadow(q.shadow, q.shadowRange); renderer.shadowMap.needsUpdate = true; water.setDetail(q.water); if (!first) { world.setQuality(q); fx.setup(q); fx.setLights(q.lights); life.setQuality(q); scene.traverse(o => { if (o.material) o.material.needsUpdate = true; }); } resize();
 }
-addEventListener('resize', resize); addEventListener('orientationchange', () => setTimeout(resize, 250));
+addEventListener('resize', () => { fresh = true; }); addEventListener('orientationchange', () => setTimeout(() => { fresh = true; }, 250));
 
 const events = (n, v) => {
   const p = ctl.pos; switch (n) {
@@ -138,7 +138,7 @@ ui.puz = () => [ // only the ones finished at least once: a name in the list wou
 function replay(id) { const l = LANDMARKS.find(q => q.id === id), t = id === 'railway' ? rail : temple; travel(l).then(() => { t.reset(); saveNow(); }); setTimeout(() => ui.hint(id === 'railway' ? 'Every lever and cart is back where it began.' : 'The great lens and all the mirrors have turned back to the start.', 6000), 1500); }
 ui.on('replay', replay);
 function hush() { talk = null; ui.talk(null); }
-let acc = 0, hudN = 0, frames = 0, last = 0, fpsT = 0, ms = 16, dynT = 0;
+let acc = 0, hudN = 0, frames = 0, last = 0, fpsT = 0, ms = 16, dynT = 0, fresh = false, calm = 0, drops = 0;
 function step(dt, render = true) {
   time += dt; U.uTime.value = time; const inp = input.frame(dt); if (inp.menu && state === 'play') { ui.paused ? ui.close() : ui.open('menu'); } if (inp.map && state === 'play') { ui.stack[0] === 'map' ? ui.close() : ui.paused || ui.open('map'); }
   st.room = doors.room(ctl.pos); ctl.indoor = !!st.room || !!phys.inTunnel(ctl.pos)?.t.sun || temple.room > 0 || !temple.room && temple.roof || rail.room >= 0; if (rail.room >= 0 && rail.room < YARDS.length) { if (inp.spyTap) rail.spy(); inp.spy = false; } const tgt = target(); if (inp.action && tgt && !busyTravel) { use(tgt); inp.action = false; } if (temple.aiming) { if (!ui.paused) temple.steer(inp, dt, settings.invertY); inp.move.x = inp.move.y = inp.lookX = inp.lookY = inp.zoom = 0; inp.jump = inp.jumpHeld = inp.down = inp.downHeld = inp.spy = false; } if (talk && Math.hypot(talk.c.x - ctl.pos.x, talk.c.z - ctl.pos.z) > 5) hush();
@@ -159,9 +159,10 @@ function step(dt, render = true) {
 }
 const ev = new THREE.Euler(), v2e = y => ev.set(0, y, 0);
 function loop(t) {
-  requestAnimationFrame(loop); if (state === 'load' || game.manual) return; const raw = (t - last) / 1000; last = t; if (raw <= 0) return; const dt = Math.min(raw, .1); frames++; if (ui.paused && state === 'play') { if (frames % 3 === 0) step(.0001); return; } step(dt);
+  requestAnimationFrame(loop); if (state === 'load' || game.manual) return; const raw = (t - last) / 1000; last = t; if (raw <= 0) return; const dt = Math.min(raw, .1); frames++; if (ui.paused && state === 'play' && !fresh) { if (frames % 3 === 0) step(.0001); return; } if (fresh) { fresh = false; resize(); } step(ui.paused && state === 'play' ? .0001 : dt);
   if (raw < .25) { acc += raw; ms = ms * .95 + raw * 1000 * .05; } fpsT += raw; if (fpsT > .5) { fpsT = 0; ui.fps(settings.fps ? `${Math.round(1000 / ms)} fps  ${ms.toFixed(1)} ms\n${renderer.info.render.calls} draws  ${(renderer.info.render.triangles / 1000).toFixed(0)}k tris\n${settings.quality}  x${dpr.toFixed(2)}` : ''); }
-  if (settings.dynRes && (dynT += raw) > 1.6 && !document.hidden) { dynT = 0; const max = Math.min(devicePixelRatio || 1, q.dpr); if (ms > 21 && dpr > q.minDpr) { dpr = Math.max(q.minDpr, dpr * .88); resize(); } else if (ms < 17.6 && dpr < max) { dpr = Math.min(max, dpr * 1.05); resize(); } }
+  // the new size waits for the next step: changing it wipes the canvas, so it must always be followed by a drawing
+  if (settings.dynRes && (dynT += raw) > 1.6 && !document.hidden) { dynT = 0; calm--; const max = Math.min(devicePixelRatio || 1, q.dpr); if (ms > 21 && dpr > q.minDpr) { dpr = Math.max(q.minDpr, dpr * .88); fresh = true; calm = Math.min(120, 12 * ++drops); } else if (ms < 17.6 && dpr < max && calm <= 0) { dpr = Math.min(max, dpr * 1.1); fresh = true; } } // after slowing down it waits longer and longer before trying to go sharper
 }
 boot().catch(e => { console.error(e); ui.fail('The island could not load. Check your connection and try again.'); });
 
