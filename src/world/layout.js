@@ -126,6 +126,7 @@ export const PATHS = [
   P(5, [[448, 410, 18], [470, 370, 24], [480, 335, 32], [468, 320, 38]]),
   P(5, [[468, 320, 38], [462, 268, 52], [440, 262, 60], [428, 272, 62]]),
   P(5, [[248, 385, 24], [205, 378, 30], [172, 352, 34], [178, 322, 44], [205, 300, 52], [232, 288, 58], [262, 282, 61], [262, 272, 63]]),
+  P(4, [[262, 272, 63], [269.9, 264, 61], [265.1, 260, 56.5], [260.8, 256.4, 51.8], [260.8, 253.2, 50], [261.6, 249.2, 50], [260.4, 244, 50]]),
   P(4, [[428, 272, 62], [400, 272, 66], [372, 262, 72], [355, 245, 76], [348, 232, 78]]),
 ].map(p => ({ ...p, line: catmull(p.pts.map(q => q.slice()), 8) }));
 
@@ -165,9 +166,22 @@ function sunAt(t, x, z, pad) {
 }
 // how high the dunes must be here so nothing under the temple shows
 export function sunCover(x, z) { const [a, b] = sunLocal(x, z), f = (x0, x1, z0, z1) => Math.hypot(Math.max(x0 - a, 0, a - x1), Math.max(z0 - b, 0, b - z1)); return [[f(-9, 41, -58, -26), SUN.y + SUN.floor + SUN.H + 2.6], [f(-25, 0, -58, -41), SUN.y + SUN.floor + SUN.H + 2.6], [f(-29, 13, -78.5, -57), SUN.y + SUN.floor + SUN.HM + 2.6]]; }
+// The Runaway Railway, inside the big mesa: a grid of c-metre cells, x east, z south, floor at y.
+// Rooms and track are in railway.js. Three mouths open on the terrace: the way in, the way out by cart, and the way home.
+export const MINE = { x: -781, z: -500, y: 50, c: 2.2, H: 6, mouth: -675, vault: [-712, -690, -457.5, -439], in: 15, out: 3, home: -447 };
+export const mineX = g => MINE.x + g * MINE.c, mineZ = g => MINE.z + g * MINE.c;
+TUNNELS.push({ id: 'railway', style: 'mine', rail: true, r: 2.3, h: 4, line: [[MINE.mouth, 50, mineZ(MINE.in)], [mineX(20), 50, mineZ(8)]], portals: [mineZ(MINE.in), mineZ(MINE.out), MINE.home].map(z => ({ p: [MINE.mouth, 50, z], out: [1, 0] })), box: [-786, -505, -670, -436] });
+// the last ride: out over the canyon, down the chasm and home again. The rails are missing between gap[0] and gap[1] (metres along).
+export const RIDE = { gap: [97, 121], line: catmull([[-664, 50.2, -493.4], [-646, 51.5, -494.5], [-626, 59, -499], [-607, 69, -507], [-590, 77, -518], [-572, 78, -528], [-554, 64, -530], [-541, 42, -521], [-537, 25, -508], [-537, 15.5, -492], [-540, 14, -475], [-544, 15, -458], [-556, 17, -444], [-575, 20, -438], [-596, 24.5, -439], [-612, 31, -441], [-625, 40, -443.5], [-637, 49.4, -446], [-648, 51, -447], [-660, 50.5, -447], [-672, 50.2, -447], [-690, 50.2, -447], [-701, 50.2, -447]], 2) };
+function mineAt(t, x, z, pad) {
+  const { c, y, mouth, vault: v } = MINE, X = mineX, Z = mineZ, room = { rail: 1 }, q = Math.min(pad, .5), at = h => ({ t, d: 0, y, h, room }), hall = z0 => x >= X(37) && x < mouth + 2.4 && Math.abs(z - z0) < 1.75 + q ? { t, d: 0, y, h: 3.6 } : null;
+  if (x > X(-.5) - q && x < X(42.5) + q && z > Z(-.5) - q && z < Z(7.5) + q || x > X(-.5) - q && x < X(38.5) + q && z >= Z(7.5) && z < Z(16.5) + q) return at(MINE.H);
+  if (x > v[0] - q && x < v[1] + q && z > v[2] - q && z < v[3] + q) return at(MINE.H + 1); void c;
+  return hall(Z(MINE.in)) || (x > X(42) && hall(Z(MINE.out))) || hall(MINE.home);
+}
 export function tunnelAt(x, z, pad = 0) { // → {t, d, y, h} nearest tunnel floor and headroom, or null
   for (const t of TUNNELS) {
-    const b = t.box; if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue; if (t.sun) { const q = sunAt(t, x, z, pad); if (q) return q; continue; }
+    const b = t.box; if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue; if (t.sun || t.rail) { const q = (t.sun ? sunAt : mineAt)(t, x, z, pad); if (q) return q; continue; }
     if (t.room) { const q = t.room, d = Math.hypot(x - q.x, z - q.z); if (d < q.R + pad) return { t, d, y: q.y, h: q.H, room: q }; }
     let best = 1e9, y = 0;
     for (let i = 0; i < t.line.length - 1; i++) {
@@ -183,7 +197,7 @@ export function isHole(x, z) {
   if (Math.abs(x - SUN.x) < 40 && Math.abs(z - SUN.z) < 40) { const [a, b] = sunLocal(x, z); if (Math.abs(a) < 2.3 && b < -13 && b > -21.2) return true; }
   for (const t of TUNNELS) if (!t.sun) for (const { p, out } of t.portals) {
     const dx = x - p[0], dz = z - p[2], a = dx * out[0] + dz * out[1], s = Math.abs(dx * out[1] - dz * out[0]);
-    if (t.room ? a > -4.5 && a < 1.5 && s < t.r + .9 : a > -7 && a < 1.5 && s < t.r - 0.1) return true;
+    if (t.rail ? a > -4 && a < 1.5 && s < t.r - .1 : t.room ? a > -4.5 && a < 1.5 && s < t.r + .9 : a > -7 && a < 1.5 && s < t.r - 0.1) return true;
   }
   return false;
 }
@@ -258,6 +272,7 @@ export const SITES = [
   S('islet', 155, 160, { r: 30 }), S('islet', 975, 140, { r: 30, hut: 1 }),
 ];
 for (const t of TUNNELS) { const m = t.line[t.line.length >> 1]; SITES.push({ id: 'tunnel_' + t.id, type: 'tunnel', x: m[0], z: m[2], rot: 0, r: Math.max(t.box[2] - t.box[0], t.box[3] - t.box[1]) / 2, tunnel: t.id }); }
+SITES.push({ id: 'trestle', type: 'trestle', x: -604, z: -484, y: 0, rot: 0, r: 82 });
 
 export const BOARDWALK = [[757, 325], [800, 312], [845, 312], [798, 287], [822, 270], [800, 246], [842, 238], [868, 252]].map(p => W(p[0], p[1]));
 export const BOARDWALK2 = [[845, 312], [868, 318]].map(p => W(p[0], p[1]));
@@ -265,7 +280,7 @@ export const BOARDWALK2 = [[845, 312], [868, 318]].map(p => W(p[0], p[1]));
 // Keep vegetation and rocks away from these
 export function blocked(x, z, pad = 0) {
   for (const s of SITES) {
-    if (s.type === 'village' || s.type === 'tunnel' || s.type === 'grotto' || s.type === 'oasis' || s.type === 'islet' || s.sea) continue;
+    if (s.type === 'village' || s.type === 'tunnel' || s.type === 'grotto' || s.type === 'oasis' || s.type === 'islet' || s.type === 'trestle' || s.sea) continue;
     if (s.type === 'boardwalk') { for (const L of [BOARDWALK, BOARDWALK2]) for (let i = 0; i < L.length - 1; i++) if (segDist(x, z, L[i][0], L[i][1], L[i + 1][0], L[i + 1][1])[0] < 4 + pad) return true; continue; }
     if (s.type === 'ropeBridge') { const a = W(...s.a), b = W(...s.b); if (segDist(x, z, a[0], a[1], b[0], b[1])[0] < 6 + pad) return true; continue; }
     const dx = x - s.x, dz = z - s.z;
@@ -274,6 +289,7 @@ export function blocked(x, z, pad = 0) {
   }
   for (const h of HOUSES) if (Math.hypot(x - h.x, z - h.z) < 8 + pad) return true;
   for (const t of TUNNELS) for (const { p } of t.portals) if (Math.hypot(x - p[0], z - p[2]) < 11 + pad) return true;
+  if (x > -668 && x < -528 && z > -538 && z < -430) for (const p of RIDE.line) if (Math.hypot(x - p[0], z - p[2]) < 3.4 + pad * .5) return true;
   return false;
 }
 // village houses: px, py, size, style
@@ -292,7 +308,7 @@ export const LANDMARKS = [
   L('port', 'Port Smuggler', 'cove', 545, 640, 545, 634, 55), L('lighthouse', 'Old Lighthouse', 'cove', 428, 730, 424, 722, 30), L('light2', 'Little Lighthouse', 'cove', 655, 713, 657, 702, 28),
   L('camp', "Wanderer's Camp", 'plains', 612, 541, 606, 547, 25), L('southgate', 'Labyrinth South Gate', 'plains', 577, 516, 577, 521, 28), L('citadel', 'Heart of the Labyrinth', 'plains', 577, 425, 577, 447, 40), L('northgate', 'Labyrinth North Gate', 'plains', 577, 336, 577, 330, 28),
   L('monument', 'The Frozen Monolith', 'peaks', 645, 212, 639, 215, 28), L('lodge', "Miners' Lodge", 'peaks', 524, 204, 534, 204, 28), L('observatory', 'Observatory Summit', 'peaks', 606, 168, 607, 173, 28), L('summit', 'Top of the World', 'peaks', 576, 180, 578, 181, 12),
-  L('canyon', 'Canyon Floor', 'canyon', 334, 325, 334, 325, 30), L('mineyard', 'Forgotten Mines', 'canyon', 262, 270, 256, 276, 32), L('lowermine', 'Lower Diggings', 'canyon', 238, 374, 250, 380, 26), L('eastmine', 'East Shaft', 'canyon', 418, 392, 424, 399, 26), L('bridge', 'Rickety Bridge', 'canyon', 304, 269.7, 297.6, 270.1, 20),
+  L('canyon', 'Canyon Floor', 'canyon', 334, 325, 334, 325, 30), L('mineyard', 'Forgotten Mines', 'canyon', 262, 270, 256, 276, 32), L('lowermine', 'Lower Diggings', 'canyon', 238, 374, 250, 380, 26), L('eastmine', 'East Shaft', 'canyon', 418, 392, 424, 399, 26), L('railway', 'The Runaway Railway', 'canyon', 257, 242.6, 262.3, 243.2, 24), L('bridge', 'Rickety Bridge', 'canyon', 304, 269.7, 297.6, 270.1, 20),
   L('oasis', 'Desert Oasis', 'dunes', 312, 522, 335, 503, 60), L('desertruin', 'Sunken Colonnade', 'dunes', 200, 455, 206, 469, 40), L('deserttemple', 'Temple of the Sun', 'dunes', 230, 625, 240, 642, 42), L('tomb', "Smuggler's Tomb", 'dunes', 360, 458, 360, 474, 24), L('smugglercave', "Smuggler's Tunnel", 'dunes', 424, 498, 424, 490, 20),
   L('swampgate', 'Lantern Boardwalk', 'swamp', 757, 325, 750, 329, 25), L('witch', "The Witch's Hut", 'swamp', 868, 262, 862, 256, 24), L('greattree', 'The Whispering Tree', 'swamp', 905, 212, 893, 219, 42), L('drowned', 'Drowned Ruins', 'swamp', 888, 322, 880, 327, 28),
   L('pyramid', 'The Great Pyramid', 'jungle', 945, 415, 945, 441, 60), L('junglegate', 'Jungle Gate', 'jungle', 772, 520, 776, 510, 22), L('dome', 'Temple of Leaves', 'jungle', 790, 456, 790, 446, 24), L('columns', 'Whispering Columns', 'jungle', 922, 508, 915, 500, 24), L('gatetemple', 'Serpent Temple', 'jungle', 968, 494, 966, 482, 24),

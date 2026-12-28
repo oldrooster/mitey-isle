@@ -44,3 +44,5 @@ fieldset { border: 0; border-top: 2px solid var(--paper2); margin: 0 0 12px; pad
 
 h1, h2, #banner strong { font-family: Almendra, Alegreya, Georgia, serif; font-weight: 700; }
 :root { font-weight: 500; }
+
+#puz-list { text-align: left; margin-bottom: 14px; } #puz-list .row { padding: 12px 0; border-top: 2px solid var(--paper2); } #puz-list small { font-size: 15px; } #puz-list .plank { flex: none; }

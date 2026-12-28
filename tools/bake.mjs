@@ -151,7 +151,7 @@ for (const s of L.SITES) if (s.pad && !s.ellipse) flat(s.x, s.z, s.pad * .8, s.h
 // --- tunnels: cover the bore, open the mouths
 for (const t of L.TUNNELS) {
   if (t.sun) { box(t.box[0] - 10, t.box[1] - 10, t.box[2] + 10, t.box[3] + 10, (x, z, q) => { for (const [d, y] of L.sunCover(x, z)) if (d < 9) { const [, b] = L.sunLocal(x, z); H[q] = Math.max(H[q], lerp(y, H[q], b > -26 ? smooth(0, 3.5, d) : smooth(2, 9, d))); } }); continue; }
-  box(...t.box.map((v, i) => v + (i < 2 ? -20 : 20)), (x, z, q) => {
+  if (!t.rail) box(...t.box.map((v, i) => v + (i < 2 ? -20 : 20)), (x, z, q) => {
     let d = 1e9, y = 0; for (let i = 0; i < t.line.length - 1; i++) { const a = t.line[i], c = t.line[i + 1], [dd, k] = segDist(x, z, a[0], a[2], c[0], c[2]); if (dd < d) { d = dd; y = lerp(a[1], c[1], k); } }
     let nearMouth = false; for (const { p, out } of t.portals) if ((x - p[0]) * out[0] + (z - p[2]) * out[1] > -.5 && Math.hypot(x - p[0], z - p[2]) < 30) nearMouth = true;
     if (!nearMouth && d < 24) H[q] = Math.max(H[q], lerp(y + t.h + 5, H[q], smooth(t.room ? 6 : 9, t.room ? 15 : 24, d)));
@@ -160,9 +160,12 @@ for (const t of L.TUNNELS) {
   for (const { p, out } of t.portals) box(p[0] - 26, p[2] - 26, p[0] + 26, p[2] + 26, (x, z, q) => {
     const dx = x - p[0], dz = z - p[2], a = dx * out[0] + dz * out[1], s = Math.abs(dx * out[1] - dz * out[0]);
     if (a > -.6 && a < 24) H[q] = lerp(p[1], H[q], Math.max(smooth(8, 22, a), smooth(6, 13, s)));
+    else if (t.rail) { if (a <= -.6 && a > -5.6) H[q] = lerp(p[1] + 7.5, H[q], smooth(3.4, 8, s)); } // a notch, so the cliff above stays whole
     else if (a <= -.6 && a > -12) H[q] = Math.max(H[q], lerp(p[1] + (t.room ? 5.6 : 8.5), H[q], smooth(8, 16, s)));
   });
 }
+// the runaway railway skims the terrace: keep the ground just under the sleepers
+for (const p of L.RIDE.line) if (p[0] > -674) box(p[0] - 7, p[2] - 7, p[0] + 7, p[2] + 7, (x, z, q) => { const d = Math.hypot(x - p[0], z - p[2]), y = p[1] - .35; if (H[q] > y && H[q] < y + 9) H[q] = lerp(y, H[q], smooth(3, 7, d)); });
 log('carving');
 // --- gentle smoothing where it is not meant to be craggy
 { const T = H.slice(); for (let j = 1; j < NZ - 1; j++) for (let i = 1; i < NX - 1; i++) { const q = idx(i, j), a = (T[q - 1] + T[q + 1] + T[q - NX] + T[q + NX]) / 4; H[q] = lerp(T[q], a, Math.max(.12, (RW[4][q] + RW[6][q] + DIRT[q]) * .5 > .5 ? .5 : 0)); } }

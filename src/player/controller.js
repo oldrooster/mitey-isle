@@ -8,10 +8,11 @@ void W;
 export class Controller {
   constructor(world, phys, boat, events) { this.w = world; this.ph = phys; this.boat = boat; this.ev = events; this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.mode = 'air'; this.coyote = 0; this.push = 0; this.lost = 0; this.wn = new THREE.Vector3(0, 0, 1); this.turn = 0; this.speed = 0; this.cx = this.cy = 0; this.buffer = 0; this.stepT = 0; this.air = 0; this.noClimb = 0; this.surface = 'grass'; }
   teleport(x, y, z, yaw) { if (this.mode === 'sail') this.boat.speed = 0; this.pos.set(x, y, z); this.vel.set(0, 0, 0); this.mode = 'air'; if (yaw !== undefined) this.yaw = yaw; this.air = 0; this.push = 0; }
-  nearBoat() { return this.mode !== 'sail' && this.pos.distanceTo(this.boat.pos) < 7.5 && Math.abs(this.pos.y - this.boat.pos.y) < 4; }
+  nearBoat() { return this.mode !== 'sail' && this.mode !== 'ride' && this.pos.distanceTo(this.boat.pos) < 7.5 && Math.abs(this.pos.y - this.boat.pos.y) < 4; }
   update(dt, t, inp, camYaw, camPitch) {
     dt = Math.min(dt, .05); const p = this.pos, V = this.vel, m = inp.move, mag = Math.min(1, Math.hypot(m.x, m.y)), wl0 = this.w.waterLevel(p.x, p.z), hgt = this.w.height(p.x, p.z), tun = this.ph.inTunnel(p), wl = wl0 + waveHeight(p.x, p.z, t, wl0 - hgt) * (wl0 ? 0 : 1); this.wl = wl; const s = Math.sin(camYaw), c = Math.cos(camYaw); mv.set(m.x * -c + m.y * s, 0, m.x * s + m.y * c); if (inp.jump) this.buffer = .14; else this.buffer -= dt; this.noClimb -= dt;
     if (this.mode === 'sail') { const b = this.boat; b.update(dt, t, m.y, m.x, inp.sprint); b.helm(p); this.yaw = b.yaw; this.speed = b.speed; this.turn = b.turn; if (inp.action || inp.jump) { const e = b.exit(this.ph); if (e) { p.copy(e); V.set(0, 0, 0); this.mode = 'ground'; } else { V.set(Math.cos(b.yaw) * 4, 5, -Math.sin(b.yaw) * 4); p.y += .6; this.mode = 'air'; this.air = 0; } b.speed *= .3; this.ev('disembark'); } return; }
+    if (this.mode === 'ride') { this.turn = 0; if (inp.jump) this.ev('hop'); return; } // the cart does the driving
     if (inp.action && this.nearBoat()) { this.mode = 'sail'; this.boat.speed = 0; this.ev('board'); return; }
     const deep = !tun && hgt < wl - 1.05;
     if (this.mode !== 'swim' && this.mode !== 'dive' && !tun && p.y < wl - 1.08 && deep) { this.ev('splash', Math.abs(V.y)); this.mode = V.y < -11 ? 'dive' : 'swim'; if (this.mode === 'swim') V.y *= .2; else V.y *= .45; V.x *= .5; V.z *= .5; }

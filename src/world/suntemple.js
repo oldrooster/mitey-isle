@@ -14,7 +14,7 @@ const dirOf = (a, p) => [Math.cos(p) * Math.cos(a), Math.sin(p), Math.cos(p) * M
 const GOAL = (() => { const q = loc(FIRST.x, FIRST.z), x = q[0] - LENS[0], y = q[1] + BH - LENS[1], z = q[2] - LENS[2]; return [Math.atan2(z, x), Math.atan2(y, Math.hypot(x, z)), Math.hypot(x, y, z)]; })();
 export class SunTemple {
   constructor(scene, phys, mats, ev) {
-    this.ev = ev; this.phys = phys; this.reach = 40; this.hold = 0; this.checkT = 0; this.sky = new THREE.Vector3(0, 1, 0); this.mats = mats; this.g = new THREE.Group(); this.g.position.set(SUN.x, SUN.y, SUN.z); this.g.rotation.y = SUN.rot; this.g.visible = false; scene.add(this.g); phys.puzzle = this; this.p = [0, 0, 0]; this.room = -1; this.idle = 0; this.told = 0; this.shown = {}; this.load();
+    this.ev = ev; this.phys = phys; this.reach = 40; this.hold = 0; this.checkT = 0; this.sky = new THREE.Vector3(0, 1, 0); this.mats = mats; this.g = new THREE.Group(); this.g.position.set(SUN.x, SUN.y, SUN.z); this.g.rotation.y = SUN.rot; this.g.visible = false; scene.add(this.g); phys.puzzles.push(this); this.p = [0, 0, 0]; this.room = -1; this.idle = 0; this.told = 0; this.shown = {}; this.load();
   }
   load() {
     const s = save.sun; this.n = s?.n || 0; this.st = start(); this.won = !!s?.won; this.lock = !!s?.lock; this.aim = s?.aim?.slice() || REST.slice(); this.aiming = false;
