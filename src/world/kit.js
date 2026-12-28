@@ -120,7 +120,7 @@ export class Kit {
     this.box(0, -h / 2, l / 2, w, h, l, o); return this.pop();
   }
   cyl(x, y, z, rb, rt, h, seg = 10, o = {}) { return this.lathe(x, y, z, [[rb, 0], [rt, h]], seg, o); }
-  lathe(x, y, z, prof, seg = 12, o = {}) { // profile [[r,y],...] bottom to top
+  lathe(x, y, z, prof, seg = 12, o = {}) { // profile [[r,y],...] bottom to top. Closed at both ends; o.open leaves both off, o.bottom: false only the lower one
     if (o.detail && this.lod) return this; if (this.lod) seg = Math.max(5, seg >> 1);
     const P = [], N = [], I = [], uv = [], arc = o.arc ?? Math.PI * 2, a0 = o.a0 || 0, rot = o.square ? Math.PI / 4 : 0, flat = o.flat, ep = o.open || prof[prof.length - 1][0] < .02 ? 0 : this.eps(prof[prof.length - 1][0]); let len = 0; if (ep) { prof = prof.map(p => p.slice()); const e = prof[prof.length - 1], q = prof[prof.length - 2]; if (e[1] !== q[1]) e[1] += ep; }
     const ring = (r, yy, nr, ny, u) => { const s = P.length / 3; for (let i = 0; i <= seg; i++) { const a = a0 + rot + i / seg * arc, c = Math.sin(a), d = Math.cos(a); P.push(c * r, yy, d * r); N.push(c * nr, ny, d * nr); uv.push(i / seg * Math.max(...prof.map(p => p[0])) * arc, u); } return s; };
@@ -134,7 +134,7 @@ export class Kit {
     }
     if (!flat && prof.length > 2 && !o.hard) { // smooth normals between consecutive segments with a gentle crease
       const st = (seg + 1), segs = P.length / 3 / st / 2; for (let k = 0; k < segs - 1; k++) { const a = (k * 2 + 1) * st, b = (k * 2 + 2) * st; const dot = N[a * 3] * N[b * 3] + N[a * 3 + 1] * N[b * 3 + 1] + N[a * 3 + 2] * N[b * 3 + 2]; if (dot > .55) for (let i = 0; i < st * 3; i++) N[a * 3 + i] = N[b * 3 + i] = (N[a * 3 + i] + N[b * 3 + i]) / 2; } }
-    if (!o.open) for (const [e, ny] of [[prof[0], -1], [prof[prof.length - 1], 1]]) if (e[0] > .001 && (ny > 0 || o.bottom)) { const s = P.length / 3; P.push(0, e[1], 0); N.push(0, ny, 0); uv.push(0, 0); for (let i = 0; i <= seg; i++) { const a = a0 + rot + i / seg * arc; P.push(Math.sin(a) * e[0], e[1], Math.cos(a) * e[0]); N.push(0, ny, 0); uv.push(Math.sin(a) * e[0], Math.cos(a) * e[0]); if (i) I.push(s, s + i, s + i + 1); } }
+    if (!o.open) for (const [e, ny] of [[prof[0], -1], [prof[prof.length - 1], 1]]) if (e[0] > .001 && (ny > 0 || o.bottom !== false)) { const s = P.length / 3; P.push(0, e[1], 0); N.push(0, ny, 0); uv.push(0, 0); for (let i = 0; i <= seg; i++) { const a = a0 + rot + i / seg * arc; P.push(Math.sin(a) * e[0], e[1], Math.cos(a) * e[0]); N.push(0, ny, 0); uv.push(Math.sin(a) * e[0], Math.cos(a) * e[0]); if (i) I.push(s, s + i, s + i + 1); } }
     this.push(x, y, z, o.ry || 0, o.rx || 0, o.rz || 0); this.mesh(P, N, I, { ...o, uv: o.boxuv ? undefined : o.vert ? uv.map((q, i) => uv[i ^ 1]) : uv }); return this.pop();
   }
   sphere(x, y, z, r, o = {}) { // ellipsoid with optional lumps; o.s=[sx,sy,sz], o.y0 cuts the bottom
@@ -175,6 +175,7 @@ export class Kit {
     pts.forEach((p, i) => { const a = pts[Math.max(0, i - 1)], d = pts[Math.min(pts.length - 1, i + 1)]; t.set(d[0] - a[0], d[1] - a[1], d[2] - a[2]).normalize(); if (i === 0 && Math.abs(t.y) > .9) up.set(1, 0, 0); b.crossVectors(up, t).normalize(); c.crossVectors(t, b); up.copy(c); if (i) len += Math.hypot(p[0] - pts[i - 1][0], p[1] - pts[i - 1][1], p[2] - pts[i - 1][2]); const q = R(i / (pts.length - 1));
       for (let k = 0; k <= seg; k++) { const w = k / seg * Math.PI * 2, x = Math.cos(w), y = Math.sin(w), nx = b.x * x + c.x * y, ny = b.y * x + c.y * y, nz = b.z * x + c.z * y; P.push(p[0] + nx * q, p[1] + ny * q, p[2] + nz * q); N.push(nx, ny, nz); uv.push(len, k / seg * 6.28 * Math.max(q, .1)); } });
     for (let j = 0; j < pts.length - 1; j++) for (let k = 0; k < seg; k++) { const a = j * (seg + 1) + k, d = a + seg + 1; I.push(a, a + 1, d + 1, a, d + 1, d); }
+    if (o.cap) for (const e of [0, pts.length - 1]) { const s = P.length / 3, p = pts[e], q = pts[e ? e - 1 : 1], l = Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]), m = p.map((v, i) => (v - q[i]) / l); P.push(...p); N.push(...m); uv.push(0, 0); for (let k = 0; k <= seg; k++) { const a = (e * (seg + 1) + k) * 3; P.push(P[a], P[a + 1], P[a + 2]); N.push(...m); uv.push(Math.cos(k / seg * 6.28) * .2, Math.sin(k / seg * 6.28) * .2); if (k) e ? I.push(s, s + k, s + k + 1) : I.push(s, s + k + 1, s + k); } } // sawn-off ends
     if (o.vert) for (let i = 0; i < uv.length; i += 2) [uv[i], uv[i + 1]] = [uv[i + 1], uv[i]];
     return this.mesh(P, N, I, { uv, ...o });
   }
