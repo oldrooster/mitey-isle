@@ -9,6 +9,6 @@ const guess = () => { const c = navigator.hardwareConcurrency || 4, touch = navi
 const DEF = { quality: null, dynRes: true, cycle: true, hour: 9.5, master: .8, music: .55, sens: 1, invertY: false, fps: false, wind: true };
 let store = {}; try { store = JSON.parse(localStorage.getItem(KEY)) || {}; } catch { /* private mode */ }
 export const settings = { ...DEF, ...store.settings }; if (!QUALITY[settings.quality]) settings.quality = guess();
-export const save = { found: [], met: [], pieces: [], sun: null, mine: null, pos: null, boat: null, hour: null, ...store.save };
+export const save = { found: [], met: [], pieces: [], sun: null, mine: null, ice: null, witch: null, pos: null, boat: null, hour: null, ...store.save };
 export function persist() { try { localStorage.setItem(KEY, JSON.stringify({ settings, save })); } catch { /* ignore */ } }
 export const preset = () => QUALITY[settings.quality];

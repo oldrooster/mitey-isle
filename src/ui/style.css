@@ -46,3 +46,8 @@ h1, h2, #banner strong { font-family: Almendra, Alegreya, Georgia, serif; font-w
 :root { font-weight: 500; }
 
 #puz-list { text-align: left; margin-bottom: 14px; } #puz-list .row { padding: 12px 0; border-top: 2px solid var(--paper2); } #puz-list small { font-size: 15px; } #puz-list .plank { flex: none; }
+
+#tools { position: absolute; right: calc(80px + var(--sr)); top: calc(18px + var(--st)); display: flex; flex-direction: column; align-items: flex-end; gap: 8px; } .chip { display: flex; align-items: center; gap: 8px; min-height: 46px; padding: 0 16px 0 12px; border-radius: 23px; background: #f1e2bfd9; box-shadow: 0 0 0 2px var(--ink2), 0 3px 8px #0004; font-weight: 700; font-size: 16px; white-space: nowrap; } .chip svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; } .chip.press { transform: scale(.95); background: var(--paper2); } .chip kbd { font: inherit; font-weight: 500; color: var(--ink2); } body.touch .chip kbd { display: none; }
+@media (max-height: 520px) { .chip { min-height: 44px; font-size: 15px; } }
+body.sky #mini, body.sky #count, body.sky .chip span { display: none; } body.sky .chip { padding: 0; width: 52px; min-height: 52px; justify-content: center; } body.sky #tools { right: calc(16px + var(--sr)); top: calc(80px + var(--st)); }
+@media (max-width: 600px) { #tools { right: calc(16px + var(--sr)); top: calc(80px + var(--st)); } .chip { padding: 0; width: 52px; min-height: 52px; justify-content: center; } .chip span { display: none; } #banner { top: calc(200px + var(--st)); max-width: 84vw; } body.touch #hint { bottom: calc(210px + var(--sb)); width: 84vw; } body.touch #prompt { bottom: calc(270px + var(--sb)); } }

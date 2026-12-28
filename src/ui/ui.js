@@ -3,7 +3,7 @@ import { PIRATE, PIECES, NOTES } from '../world/story.js';
 import { settings, save, persist, QUALITY } from '../core/settings.js';
 const $ = s => document.querySelector(s), NOTE = { high: 'Longest views, thickest jungle, sharpest shadows. Best for a PC or a recent iPad Pro or Air.', medium: 'Shorter views and lighter plants and shadows. A good fit for most iPads.', low: 'Closer views and no moving shadows. For older iPads and laptops.' };
 export class UI {
-  constructor() { this.h = {}; this.stack = []; this.stick = $('#stick'); this.knob = $('#knob'); this.buttons = [[$('#b-jump'), 'jump'], [$('#b-act'), 'action'], [$('#b-down'), 'down'], [$('#b-run'), 'sprint'], [$('#b-spy'), 'spy'], [$('#prompt'), 'action'], [$('#talk'), 'action']]; this.pins(); $('#total').textContent = LANDMARKS.filter(l => !l.secret).length; this.count(); this.bind(); }
+  constructor() { this.h = {}; this.stack = []; this.stick = $('#stick'); this.knob = $('#knob'); this.buttons = [[$('#b-jump'), 'jump'], [$('#b-act'), 'action'], [$('#b-down'), 'down'], [$('#b-run'), 'sprint'], [$('#b-spy'), 'spy'], [$('#b-undo'), 'undo'], [$('#b-again'), 'again'], [$('#prompt'), 'action'], [$('#talk'), 'action']]; this.pins(); $('#total').textContent = LANDMARKS.filter(l => !l.secret).length; this.count(); this.bind(); }
   on(n, f) { this.h[n] = f; } fire(n, ...a) { this.h[n]?.(...a); }
   progress(v, t) { $('#load .bar span').style.transform = `scaleX(${v})`; if (t) $('#load-t').textContent = t; }
   ready() { document.body.classList.remove('loading'); $('#load').hidden = true; $('#title-nav').hidden = false; $('#play').focus({ preventScroll: true }); }
@@ -44,6 +44,7 @@ export class UI {
   hint(m, t = 5000) { const b = $('#hint'); b.textContent = m; b.classList.add('on'); clearTimeout(this.ht); this.ht = setTimeout(() => b.classList.remove('on'), t); }
   prompt(m) { if (m === this.pm) return; this.pm = m; const b = $('#prompt'); if (m) b.textContent = m; b.classList.toggle('on', !!m); }
   pad(act, down, label) { $('#b-act').classList.toggle('show', act); $('#b-down').classList.toggle('show', down); if (label !== this.jl) $('#jump-l').textContent = this.jl = label; }
+  tools(v) { if (v !== this.tv) { this.tv = v; $('#tools').hidden = !v; } }
   fps(t) { const f = $('#fps'); f.hidden = !t; if (t) f.textContent = t; }
   fade(v) { $('#fade').classList.toggle('on', v); } spy(v) { $('#spy').classList.toggle('on', v); }
 }

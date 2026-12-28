@@ -1,6 +1,6 @@
 # Mitey Isle
 
-A 3D exploration game for iPad and PC. You are Mitey, a young pirate captain, and the whole illustrated map (`public/map.jpg`) is a place you can walk, climb, glide, dive and sail around. There are no enemies and nothing to lose: 35 places to find, and a red flag on the map for each one so you can travel back. Doors open and houses have rooms inside, 35 islanders have something to say, and six hidden places wait behind doors in the cliffs (look for the skull).
+A 3D exploration game for iPad and PC. You are Mitey, a young pirate captain, and the whole illustrated map (`public/map.jpg`) is a place you can walk, climb, glide, dive and sail around. There are no enemies and nothing to lose: 38 places to find, and a red flag on the map for each one so you can travel back. Doors open and houses have rooms inside, 35 islanders have something to say, and six hidden places wait behind doors in the cliffs (look for the skull).
 
 ## Controls
 
@@ -11,7 +11,8 @@ A 3D exploration game for iPad and PC. You are Mitey, a young pirate captain, an
 | Jump, then glide | Jump, then again in the air | Space, then Space again |
 | Climb | Walk into any cliff or wall | Same. C lets go |
 | Dive | Hold the down arrow while swimming | Hold C, Space to rise |
-| Open doors, talk, board the boat | Gold button when close | E |
+| Open doors, talk, push, board the boat | Gold button when close | E |
+| Undo a move, start a room again | Buttons on screen, in rooms that have them | Z, R |
 | Sprint | Double arrow (stays on) | Shift |
 | Spyglass, map, menu | Buttons on screen | Hold Q, M, Esc |
 
@@ -44,6 +45,7 @@ npm run bake     # rebuild public/world/island.bin after changing the layout
 - `src/world/sites/` and `src/world/flora.js` model every building, ship, tree and coral in code. `src/player/` holds Mitey, her movement and her boat.
 - `src/world/doors.js` runs every door, `src/world/sites/interiors.js` furnishes the rooms, `src/world/sites/hidden.js` builds the hidden places, and `src/world/folk.js` lists the islanders and their lines.
 - The Runaway Railway hides the second map piece. `src/world/railway.js` holds the cart puzzles as plain data and rolls the carts, `src/world/minecarts.js` runs the levers, carts, gates and the last ride, and `src/world/sites/railway.js` builds the mine and the trestle. After changing a puzzle, run `node tools/railcheck.mjs`: it proves every room has exactly one answer.
+- The Frozen Observatory and Griselda's Cellar hide the third and fourth map pieces. Both are eight rooms of squares and share one engine. `src/world/ice.js` and `src/world/potions.js` hold the rules and the rooms as plain text grids, with no graphics. `src/world/gridsolve.js` finds the answer from any position, `src/world/gridrooms.js` runs a room (moves, undo, start again, hints, doors), and `src/world/frozen.js` and `src/world/cellar.js` add what is special to each, finales included. The walls come from `src/world/sites/griddungeon.js` and the floor plan from `src/world/gridplan.js`. After changing a room, run `node tools/gridcheck.mjs`: it tries every move from every position and proves the room has one answer.
 - Menu, Puzzles lists only the dungeons finished at least once (never name an unfinished one, it spoils the secret) and starts one again from the front door. Map pieces already found are kept.
 - Music: one track per area, made with Lyria 4. `tools/music/prompts.json` has the prompts, `gen.py` makes a raw take, `loop.py` finds the longest clean loop and cuts it into 20 second pieces in `public/music`, `check.py` compares the join with the track's own bar lines, and `loops.json` records what was used. `src/core/score.js` streams the pieces and blends between areas. After replacing a track, raise its number in `V` in `score.js`. Without a network, a synthesised shanty plays instead.
 - The Temple of the Sun hides the first treasure map piece. `src/world/sunmaze.js` holds the mirror puzzles as plain data, `src/world/suntemple.js` runs the mirrors, light and gates, and `src/world/sites/suntemple.js` builds the rooms. After changing a puzzle, run `node tools/suncheck.mjs`: it proves every room has exactly one solution. The sky lens in the courtyard is aimed freely by the player (`steer` and `probe` in `suntemple.js`).

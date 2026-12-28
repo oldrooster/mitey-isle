@@ -151,7 +151,10 @@ for (const s of L.SITES) if (s.pad && !s.ellipse) flat(s.x, s.z, s.pad * .8, s.h
 // --- tunnels: cover the bore, open the mouths
 for (const t of L.TUNNELS) {
   if (t.sun) { box(t.box[0] - 10, t.box[1] - 10, t.box[2] + 10, t.box[3] + 10, (x, z, q) => { for (const [d, y] of L.sunCover(x, z)) if (d < 9) { const [, b] = L.sunLocal(x, z); H[q] = Math.max(H[q], lerp(y, H[q], b > -26 ? smooth(0, 3.5, d) : smooth(2, 9, d))); } }); continue; }
-  if (!t.rail) box(...t.box.map((v, i) => v + (i < 2 ? -20 : 20)), (x, z, q) => {
+  if (t.grid) { const G = t.grid, [fx, fz] = L.gridWorld(G, 6.5, 0); // solid ground over every room, and a grassy mound over the cellar stairs
+    if (G.mound) box(fx - 24, fz - 24, fx + 24, fz + 24, (x, z, q) => { const [u, v] = L.gridLocal(G, x, z), d = Math.hypot((u - 6.5) * .9, v); if (u > -1) H[q] = Math.max(H[q], lerp(G.y + 7.4, H[q], smooth(3, G.mound, d))); });
+    box(t.box[0] - 8, t.box[1] - 8, t.box[2] + 8, t.box[3] + 8, (x, z, q) => { const [u, v] = L.gridLocal(G, x, z); for (const [a, b, c, d, y, h] of [...G.rects, [5, G.hall, -2, 2, L.gridFloor(G, u), 3.6]]) { const e = Math.hypot(Math.max(a - u, 0, u - b), Math.max(c - v, 0, v - d)); if (e < 9 && u > 5) H[q] = Math.max(H[q], lerp(G.y + y + h + 2.2, H[q], smooth(2, 9, e))); } }); }
+  else if (!t.rail) box(...t.box.map((v, i) => v + (i < 2 ? -20 : 20)), (x, z, q) => {
     let d = 1e9, y = 0; for (let i = 0; i < t.line.length - 1; i++) { const a = t.line[i], c = t.line[i + 1], [dd, k] = segDist(x, z, a[0], a[2], c[0], c[2]); if (dd < d) { d = dd; y = lerp(a[1], c[1], k); } }
     let nearMouth = false; for (const { p, out } of t.portals) if ((x - p[0]) * out[0] + (z - p[2]) * out[1] > -.5 && Math.hypot(x - p[0], z - p[2]) < 30) nearMouth = true;
     if (!nearMouth && d < 24) H[q] = Math.max(H[q], lerp(y + t.h + 5, H[q], smooth(t.room ? 6 : 9, t.room ? 15 : 24, d)));
@@ -160,7 +163,7 @@ for (const t of L.TUNNELS) {
   for (const { p, out } of t.portals) box(p[0] - 26, p[2] - 26, p[0] + 26, p[2] + 26, (x, z, q) => {
     const dx = x - p[0], dz = z - p[2], a = dx * out[0] + dz * out[1], s = Math.abs(dx * out[1] - dz * out[0]);
     if (a > -.6 && a < 24) H[q] = lerp(p[1], H[q], Math.max(smooth(8, 22, a), smooth(6, 13, s)));
-    else if (t.rail) { if (a <= -.6 && a > -5.6) H[q] = lerp(p[1] + 7.5, H[q], smooth(3.4, 8, s)); } // a notch, so the cliff above stays whole
+    else if (t.rail || t.grid) { if (a <= -.6 && a > -5.6) H[q] = lerp(p[1] + 7.5, H[q], smooth(3.4, 8, s)); } // a notch, so the cliff above stays whole
     else if (a <= -.6 && a > -12) H[q] = Math.max(H[q], lerp(p[1] + (t.room ? 5.6 : 8.5), H[q], smooth(8, 16, s)));
   });
 }

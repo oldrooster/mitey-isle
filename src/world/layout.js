@@ -111,6 +111,7 @@ export const PATHS = [
   P(5, [[965, 478], [995, 462], [1003, 450]]),
   P(5, [[712, 520], [708, 560], [718, 590, 3.2], [745, 606, 1.6]]),
   // jungle <-> swamp
+  P(4, [[869, 252, 1.2], [874, 252.4, 1.3], [880, 252.8, 1.5]]),
   P(5, [[745, 440], [735, 400], [728, 365], [740, 335, 1.8], [757, 325, 1.6]]),
   // labyrinth <-> dunes
   P(6, [[487, 455, 14], [460, 478, 13], [430, 484], [395, 470], [360, 482], [335, 500], [285, 495], [240, 480], [205, 478]]),
@@ -179,9 +180,28 @@ function mineAt(t, x, z, pad) {
   if (x > v[0] - q && x < v[1] + q && z > v[2] - q && z < v[3] + q) return at(MINE.H + 1); void c;
   return hall(Z(MINE.in)) || (x > X(42) && hall(Z(MINE.out))) || hall(MINE.home);
 }
+// The Frozen Observatory and Griselda's Potion Cellar: two dungeons on the same plan, a grid of c-metre cells.
+// In a dungeon's own frame u runs inwards from the front door and v across. Four rooms go in, a corridor turns, four come back,
+// and the last one opens into a big chamber with its own way back to the front hall. The rooms are in ice.js and potions.js.
+const grid = (id, px, pz, y, rot, o) => ({ id, x: px, z: pz, y, rot, c: 2.2, H: 5, HV: 5, hall: 24, drop: 0, enter: 3, w: 9, d: 8, dolls: [], ...o });
+export const GRIDS = [
+  grid('frozen', 102, -502, 117.3, 120 * Math.PI / 180, { HV: 8.4 }),
+  grid('cellar', 636, -448, 1.5, 0, { drop: 11, mound: 13, dolls: [[0, 19, 4, 4], [7, 19, 4, 4]] })
+];
+export const gridLocal = (G, x, z) => { const c = Math.cos(G.rot), n = Math.sin(G.rot), a = x - G.x, b = z - G.z; return [a * c - b * n, a * n + b * c]; };
+export const gridWorld = (G, u, v) => { const c = Math.cos(G.rot), n = Math.sin(G.rot); return [G.x + u * c + v * n, G.z - u * n + v * c]; };
+export const gridU = (G, X) => G.hall + G.c * (X + 1), gridV = (G, Z) => G.c * (Z - G.enter); // grid column and row to metres
+export const gridFloor = (G, u) => -G.drop * Math.max(0, Math.min(1, (u - 3) / 17.6)); // the front hall may run downhill
+const gridRects = G => { const U = X => gridU(G, X), V = Z => gridV(G, Z), y = -G.drop; return [[U(-1.5), U(41.5), V(-.5), V(16.5), y, G.H], [U(-8.5), U(-1.5), V(8.5), V(16.5), y, G.HV], [U(-2.5), U(-1.5), V(3.7), V(8.6), y, 3.4], ...G.dolls.map(q => [U(q[0] - .5), U(q[0] + q[2] - .5), V(q[1] - .5), V(q[1] + q[3] - .5), y, G.H])]; };
+for (const G of GRIDS) { G.rects = gridRects(G); const at = (u, v) => { const [x, z] = gridWorld(G, u, v); return [x, G.y + gridFloor(G, u), z]; }, u1 = gridU(G, 43), v0 = gridV(G, -2), v1 = Math.max(gridV(G, 18), ...G.rects.map(r => r[3] + 3)), P = [at(-4, v0), at(u1, v0), at(u1, v1), at(-4, v1)];
+  TUNNELS.push({ id: G.id, style: 'grid', grid: G, r: 2.3, h: 3.6, line: [at(0, 0), at(G.hall, 0), at(gridU(G, 20), gridV(G, 8))], portals: [{ p: at(0, 0), out: [-Math.cos(G.rot), Math.sin(G.rot)] }], box: [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[2])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[2]))] }); }
+function gridAt(t, x, z, pad) {
+  const G = t.grid, [u, v] = gridLocal(G, x, z), q = Math.min(pad, .5); for (const [a, b, c, d, y, h] of G.rects) if (u > a - q && u < b + q && v > c - q && v < d + q) return { t, d: 0, y: G.y + y, h, room: { grid: G } };
+  return u > -2.4 && u < G.hall + .1 && Math.abs(v) < 1.75 + q ? { t, d: 0, y: G.y + gridFloor(G, u), h: 3.6 } : null;
+}
 export function tunnelAt(x, z, pad = 0) { // → {t, d, y, h} nearest tunnel floor and headroom, or null
   for (const t of TUNNELS) {
-    const b = t.box; if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue; if (t.sun || t.rail) { const q = (t.sun ? sunAt : mineAt)(t, x, z, pad); if (q) return q; continue; }
+    const b = t.box; if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue; if (t.sun || t.rail || t.grid) { const q = (t.sun ? sunAt : t.rail ? mineAt : gridAt)(t, x, z, pad); if (q) return q; continue; }
     if (t.room) { const q = t.room, d = Math.hypot(x - q.x, z - q.z); if (d < q.R + pad) return { t, d, y: q.y, h: q.H, room: q }; }
     let best = 1e9, y = 0;
     for (let i = 0; i < t.line.length - 1; i++) {
@@ -197,7 +217,7 @@ export function isHole(x, z) {
   if (Math.abs(x - SUN.x) < 40 && Math.abs(z - SUN.z) < 40) { const [a, b] = sunLocal(x, z); if (Math.abs(a) < 2.3 && b < -13 && b > -21.2) return true; }
   for (const t of TUNNELS) if (!t.sun) for (const { p, out } of t.portals) {
     const dx = x - p[0], dz = z - p[2], a = dx * out[0] + dz * out[1], s = Math.abs(dx * out[1] - dz * out[0]);
-    if (t.rail ? a > -4 && a < 1.5 && s < t.r - .1 : t.room ? a > -4.5 && a < 1.5 && s < t.r + .9 : a > -7 && a < 1.5 && s < t.r - 0.1) return true;
+    if (t.rail || t.grid ? a > -4 && a < 1.5 && s < t.r - .1 : t.room ? a > -4.5 && a < 1.5 && s < t.r + .9 : a > -7 && a < 1.5 && s < t.r - 0.1) return true;
   }
   return false;
 }
@@ -307,10 +327,10 @@ const L = (id, name, region, px, py, spx = px, spy = py, r = 40, y) => ({ id, na
 export const LANDMARKS = [
   L('port', 'Port Smuggler', 'cove', 545, 640, 545, 634, 55), L('lighthouse', 'Old Lighthouse', 'cove', 428, 730, 424, 722, 30), L('light2', 'Little Lighthouse', 'cove', 655, 713, 657, 702, 28),
   L('camp', "Wanderer's Camp", 'plains', 612, 541, 606, 547, 25), L('southgate', 'Labyrinth South Gate', 'plains', 577, 516, 577, 521, 28), L('citadel', 'Heart of the Labyrinth', 'plains', 577, 425, 577, 447, 40), L('northgate', 'Labyrinth North Gate', 'plains', 577, 336, 577, 330, 28),
-  L('monument', 'The Frozen Monolith', 'peaks', 645, 212, 639, 215, 28), L('lodge', "Miners' Lodge", 'peaks', 524, 204, 534, 204, 28), L('observatory', 'Observatory Summit', 'peaks', 606, 168, 607, 173, 28), L('summit', 'Top of the World', 'peaks', 576, 180, 578, 181, 12),
+  L('frozen', 'The Frozen Observatory', 'peaks', ...toMap(98, -509), ...toMap(107, -493), 24), L('monument', 'The Frozen Monolith', 'peaks', 645, 212, 639, 215, 28), L('lodge', "Miners' Lodge", 'peaks', 524, 204, 534, 204, 28), L('observatory', 'Observatory Summit', 'peaks', 606, 168, 607, 173, 28), L('summit', 'Top of the World', 'peaks', 576, 180, 578, 181, 12),
   L('canyon', 'Canyon Floor', 'canyon', 334, 325, 334, 325, 30), L('mineyard', 'Forgotten Mines', 'canyon', 262, 270, 256, 276, 32), L('lowermine', 'Lower Diggings', 'canyon', 238, 374, 250, 380, 26), L('eastmine', 'East Shaft', 'canyon', 418, 392, 424, 399, 26), L('railway', 'The Runaway Railway', 'canyon', 257, 242.6, 262.3, 243.2, 24), L('bridge', 'Rickety Bridge', 'canyon', 304, 269.7, 297.6, 270.1, 20),
   L('oasis', 'Desert Oasis', 'dunes', 312, 522, 335, 503, 60), L('desertruin', 'Sunken Colonnade', 'dunes', 200, 455, 206, 469, 40), L('deserttemple', 'Temple of the Sun', 'dunes', 230, 625, 240, 642, 42), L('tomb', "Smuggler's Tomb", 'dunes', 360, 458, 360, 474, 24), L('smugglercave', "Smuggler's Tunnel", 'dunes', 424, 498, 424, 490, 20),
-  L('swampgate', 'Lantern Boardwalk', 'swamp', 757, 325, 750, 329, 25), L('witch', "The Witch's Hut", 'swamp', 868, 262, 862, 256, 24), L('greattree', 'The Whispering Tree', 'swamp', 905, 212, 893, 219, 42), L('drowned', 'Drowned Ruins', 'swamp', 888, 322, 880, 327, 28),
+  L('swampgate', 'Lantern Boardwalk', 'swamp', 757, 325, 750, 329, 25), L('witch', "The Witch's Hut", 'swamp', 868, 262, 862, 256, 24), L('cellar', "Griselda's Cellar", 'swamp', ...toMap(645, -448), ...toMap(627, -447), 22), L('greattree', 'The Whispering Tree', 'swamp', 905, 212, 893, 219, 42), L('drowned', 'Drowned Ruins', 'swamp', 888, 322, 880, 327, 28),
   L('pyramid', 'The Great Pyramid', 'jungle', 945, 415, 945, 441, 60), L('junglegate', 'Jungle Gate', 'jungle', 772, 520, 776, 510, 22), L('dome', 'Temple of Leaves', 'jungle', 790, 456, 790, 446, 24), L('columns', 'Whispering Columns', 'jungle', 922, 508, 915, 500, 24), L('gatetemple', 'Serpent Temple', 'jungle', 968, 494, 966, 482, 24),
   L('beach', 'Castaway Beach', 'reef', 742, 612, 742, 607, 26), L('wreck', 'Wreck of the Salty Mite', 'reef', 852, 628, 842, 574, 38), L('grotto', 'Sunken Grotto', 'reef', 945, 645, 972, 578, 46),
   L('islew', 'Westwind Islet', 'sea', 155, 160, 155, 168, 60), L('islee', 'Eastwind Islet', 'sea', 975, 140, 975, 148, 60),

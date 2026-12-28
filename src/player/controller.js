@@ -6,7 +6,7 @@ import { W, UPDRAFTS } from '../world/layout.js';
 const v = new THREE.Vector3(), mv = new THREE.Vector3(), up = new THREE.Vector3(), rt = new THREE.Vector3(), prev = new THREE.Vector3();
 void W;
 export class Controller {
-  constructor(world, phys, boat, events) { this.w = world; this.ph = phys; this.boat = boat; this.ev = events; this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.mode = 'air'; this.coyote = 0; this.push = 0; this.lost = 0; this.wn = new THREE.Vector3(0, 0, 1); this.turn = 0; this.speed = 0; this.cx = this.cy = 0; this.buffer = 0; this.stepT = 0; this.air = 0; this.noClimb = 0; this.surface = 'grass'; }
+  constructor(world, phys, boat, events) { this.w = world; this.ph = phys; this.boat = boat; this.ev = events; this.pos = new THREE.Vector3(); this.vel = new THREE.Vector3(); this.yaw = 0; this.mode = 'air'; this.coyote = 0; this.push = 0; this.lost = 0; this.wn = new THREE.Vector3(0, 0, 1); this.turn = 0; this.speed = 0; this.cx = this.cy = 0; this.buffer = 0; this.stepT = 0; this.air = 0; this.noClimb = 0; this.surface = 'grass'; this.size = 1; }
   teleport(x, y, z, yaw) { if (this.mode === 'sail') this.boat.speed = 0; this.pos.set(x, y, z); this.vel.set(0, 0, 0); this.mode = 'air'; if (yaw !== undefined) this.yaw = yaw; this.air = 0; this.push = 0; }
   nearBoat() { return this.mode !== 'sail' && this.mode !== 'ride' && this.pos.distanceTo(this.boat.pos) < 7.5 && Math.abs(this.pos.y - this.boat.pos.y) < 4; }
   update(dt, t, inp, camYaw, camPitch) {
@@ -18,18 +18,18 @@ export class Controller {
     if (this.mode !== 'swim' && this.mode !== 'dive' && !tun && p.y < wl - 1.08 && deep) { this.ev('splash', Math.abs(V.y)); this.mode = V.y < -11 ? 'dive' : 'swim'; if (this.mode === 'swim') V.y *= .2; else V.y *= .45; V.x *= .5; V.z *= .5; }
     prev.copy(p);
     if (this.mode === 'swim' || this.mode === 'dive') this.water(dt, inp, mag, camYaw, camPitch, wl, hgt); else if (this.mode === 'climb') this.climb(dt, inp, m); else this.land(dt, t, inp, mag, wl);
-    const dist = V.length() * dt, n = Math.min(8, Math.ceil(dist / .22) || 1); let col; let g = false, w = false; for (let i = 0; i < n; i++) { p.addScaledVector(V, dt / n); col = this.ph.resolve(p, .32, this.mode === 'dive' ? 1.1 : 1.55); g ||= col.ground; w ||= col.wall; if (col.ceil && V.y > 0) V.y = 0; } this.after(dt, inp, mag, g, w, col, wl);
+    const dist = V.length() * dt, n = Math.min(8, Math.ceil(dist / .22) || 1); let col; let g = false, w = false; for (let i = 0; i < n; i++) { p.addScaledVector(V, dt / n); col = this.ph.resolve(p, .32 * this.size, (this.mode === 'dive' ? 1.1 : 1.55) * this.size); g ||= col.ground; w ||= col.wall; if (col.ceil && V.y > 0) V.y = 0; } this.after(dt, inp, mag, g, w, col, wl);
     const lim = 1500; p.x = clamp(p.x, -lim, lim); p.z = clamp(p.z, -lim, lim); if (!this.ph.inTunnel(p)) { const h = this.w.height(p.x, p.z); if (p.y < h - .6) { p.y = h; V.y = 0; } } if (p.y < -60) p.y = 5;
   }
   face(dt, x, z, rate = 12) { const a = Math.atan2(x, z), d = angDiff(this.yaw, a); this.turn = damp(this.turn, clamp(d * 1.4, -1, 1), 8, dt); this.yaw += d * (1 - Math.exp(-rate * dt)); }
   land(dt, t, inp, mag, wl) {
-    const V = this.vel, on = this.mode === 'ground', max = (inp.sprint ? 11.5 : 7) * mag; let sink = 0; const wade = clamp((wl - this.pos.y) / 1.05); if (!this.ph.inTunnel(this.pos)) sink = wade;
+    const V = this.vel, on = this.mode === 'ground', z = this.size, max = (inp.sprint ? 11.5 : 7) * mag * (z < 1 ? .4 + .6 * z : 1); let sink = 0; const wade = clamp((wl - this.pos.y) / 1.05); if (!this.ph.inTunnel(this.pos)) sink = wade;
     if (this.mode === 'glide') {
       const pitch = clamp(inp.move.y), tgt = 10.5 + pitch * 5 + (inp.sprint ? 3 : 0) - clamp(-inp.move.y) * 4; if (mag > .1) this.face(dt, mv.x, mv.z, 2.1); else this.turn = damp(this.turn, 0, 4, dt); this.gs = damp(this.gs, tgt, 1.6, dt); V.x = damp(V.x, Math.sin(this.yaw) * this.gs, 5, dt); V.z = damp(V.z, Math.cos(this.yaw) * this.gs, 5, dt); let lift = -1.7 - pitch * 1.3 - (inp.sprint ? 1.2 : 0);
       this.draft = 0; for (const u of UPDRAFTS) { const d = Math.hypot(this.pos.x - u.x, this.pos.z - u.z); if (d < u.r && this.pos.y < u.top) { lift = 9 * (1 - (d / u.r) ** 2 * .5) * clamp((u.top - this.pos.y) / 12, .1, 1); this.draft = 1; } } V.y = damp(V.y, lift, 2.6, dt); if (this.buffer > 0 && this.air > .3) { this.buffer = 0; this.mode = 'air'; this.ev('fold'); } this.speed = Math.hypot(V.x, V.z); return;
     }
     const acc = on ? 13 : 3.4, k = 1 - sink * .55; V.x = damp(V.x, mv.x * max * k, acc, dt); V.z = damp(V.z, mv.z * max * k, acc, dt); if (mag > .06) this.face(dt, mv.x, mv.z, on ? 12 : 5); else this.turn = damp(this.turn, 0, 8, dt); this.speed = Math.hypot(V.x, V.z);
-    if (this.buffer > 0 && this.coyote > 0) { V.y = inp.sprint ? 9.4 : 8.6; this.mode = 'air'; this.coyote = 0; this.buffer = 0; this.air = 0; this.ev('jump'); } else if (this.buffer > 0 && !on && this.air > .16 && V.y < 5) { const f = this.pos.y - Math.max(this.ph.floor(this.pos.x, this.pos.y + .5, this.pos.z), wl); if (f > 1.7) { this.buffer = 0; this.mode = 'glide'; this.gs = Math.max(8, this.speed); this.air = 0; V.y = Math.max(V.y, -2); this.ev('unfurl'); return; } }
+    if (this.buffer > 0 && this.coyote > 0) { V.y = (inp.sprint ? 9.4 : 8.6) * (z < 1 ? .35 + .65 * z : 1); this.mode = 'air'; this.coyote = 0; this.buffer = 0; this.air = 0; this.ev('jump'); } else if (this.buffer > 0 && !on && this.air > .16 && V.y < 5) { const f = this.pos.y - Math.max(this.ph.floor(this.pos.x, this.pos.y + .5, this.pos.z), wl); if (f > 1.7 && z === 1) { this.buffer = 0; this.mode = 'glide'; this.gs = Math.max(8, this.speed); this.air = 0; V.y = Math.max(V.y, -2); this.ev('unfurl'); return; } }
     V.y -= (V.y > 0 && !inp.jumpHeld ? 30 : 21) * dt; if (V.y < -38) V.y = -38; if (on) V.y = Math.max(V.y, -4);
   }
   after(dt, inp, mag, ground, wall, col, wl) {
