@@ -131,10 +131,10 @@ function railEvent(n, v) {
   else if (n === 'bell') { audio.fx('gate', -12); replay('railway'); }
 }
 // start a puzzle from the very beginning: from the menu, the temple gong or the station bell
-const status = (n, max, won, begun) => won ? 'Solved' : !begun ? 'Not started yet' : n >= max ? 'Every room solved, map piece waiting' : `${n} of ${max} rooms solved`;
-ui.puz = () => [
-  { id: 'deserttemple', name: "The Sun King's Mirrors", begun: temple.lock || temple.n > 0 || temple.st.some((v, i) => v !== ITEMS[i].s), status: status(Math.max(0, temple.n - 1), LAST - 1, temple.won, temple.n > 0 || temple.lock) },
-  { id: 'railway', name: 'The Runaway Railway', begun: rail.touched(), status: status(rail.n, YARDS.length, rail.won, rail.touched()) }];
+const status = (n, max, won, begun) => won ? 'Solved' : !begun ? 'Ready to play again' : n >= max ? 'Every room solved, map piece waiting' : `${n} of ${max} rooms solved`;
+ui.puz = () => [ // only the ones finished at least once: a name in the list would give a secret away
+  { id: 'deserttemple', piece: 'sun', name: "The Sun King's Mirrors", begun: temple.lock || temple.n > 0 || temple.st.some((v, i) => v !== ITEMS[i].s), status: status(Math.max(0, temple.n - 1), LAST - 1, temple.won, temple.n > 0 || temple.lock) },
+  { id: 'railway', piece: 'mine', name: 'The Runaway Railway', begun: rail.touched(), status: status(rail.n, YARDS.length, rail.won, rail.touched()) }].filter(q => save.pieces.includes(q.piece));
 function replay(id) { const l = LANDMARKS.find(q => q.id === id), t = id === 'railway' ? rail : temple; travel(l).then(() => { t.reset(); saveNow(); }); setTimeout(() => ui.hint(id === 'railway' ? 'Every lever and cart is back where it began.' : 'The great lens and all the mirrors have turned back to the start.', 6000), 1500); }
 ui.on('replay', replay);
 function hush() { talk = null; ui.talk(null); }

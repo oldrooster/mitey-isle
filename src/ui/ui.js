@@ -16,7 +16,7 @@ export class UI {
     $('#map .map-wrap').addEventListener('click', e => { if (!e.target.closest('.pin,#map-card')) this.select(null); }); $('#travel').onclick = () => { const l = this.sel; this.closeAll(); this.fire('travel', l); };
   }
   hour(h) { settings.hour = h; const t = Math.floor(h), m = Math.floor((h - t) * 60); $('#hour-l').textContent = `${(t + 11) % 12 + 1}:${String(m).padStart(2, '0')} ${t < 12 ? 'am' : 'pm'}`; const i = $('#s-hour'); if (document.activeElement !== i) i.value = h; }
-  open(n) { if (n === 'map') this.syncMap(); if (n === 'quarry') this.quarry(); if (n === 'puzzles') this.puzzles(); const c = this.stack[this.stack.length - 1]; if (c === n) return; if (c) $('#' + c).hidden = true; this.stack.push(n); $('#' + n).hidden = false; $('#' + n + ' .plank.main, #' + n + ' [data-close]')?.focus({ preventScroll: true }); this.fire('pause', true); }
+  open(n) { if (n === 'map') this.syncMap(); if (n === 'quarry') this.quarry(); if (n === 'puzzles') this.puzzles(); if (n === 'menu') $('#m-puz').hidden = !this.puz?.().length; const c = this.stack[this.stack.length - 1]; if (c === n) return; if (c) $('#' + c).hidden = true; this.stack.push(n); $('#' + n).hidden = false; $('#' + n + ' .plank.main, #' + n + ' [data-close]')?.focus({ preventScroll: true }); this.fire('pause', true); }
   close(silent) { const n = this.stack.pop(); if (n) $('#' + n).hidden = true; const c = this.stack[this.stack.length - 1]; if (c) $('#' + c).hidden = false; else if (!silent) { document.activeElement?.blur(); this.fire('pause', false); } }
   closeAll() { while (this.stack.length) this.close(); }
   get paused() { return this.stack.length > 0; }

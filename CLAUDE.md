@@ -13,6 +13,7 @@ The mirror temple was judged "good difficulty", after two harder rooms were adde
 - Hard means thinking ahead: controls that are linked, order that matters. Never fast reflexes, never punishment. Nobody gets hurt and nothing is lost by trying.
 - Biscuit helps at 60, 120 and 180 seconds without progress, never sooner: two spoken hints, then a sparkle on the next thing to change.
 - Things should come from the world (light is caught by a lens, a cart is ridden), not appear from nowhere, and the player does the fun part by hand.
+- No spoilers: menus never name a puzzle until it has been finished once.
 
 ## Music
 Lyria 4 only (`tools/music`, needs the Gemini key). Always ask for a five minute track, it costs the same as a short one, and use as much of it as will loop seamlessly. One track per area, matched to its theme.
