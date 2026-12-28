@@ -2,7 +2,7 @@
 # The Gemini key is added by the network proxy, or set GEMINI_API_KEY to use your own.
 import base64, json, os, sys, urllib.request
 here = os.path.dirname(os.path.abspath(__file__)); P = json.load(open(here + '/prompts.json')); name, out = sys.argv[1], sys.argv[2]
-prompt = P[name]['p'] + ' ' + P['_rules']
+prompt = P[name]['p'] + ' ' + P['_' + P[name].get('rules', 'rules')]
 req = urllib.request.Request('https://generativelanguage.googleapis.com/v1beta/models/lyria-4:generateContent', json.dumps({'contents': [{'parts': [{'text': prompt}]}], 'generationConfig': {'responseModalities': ['AUDIO']}}).encode(), {'Content-Type': 'application/json', 'x-goog-api-key': os.environ.get('GEMINI_API_KEY', 'proxy')})
 try: r = json.load(urllib.request.urlopen(req, timeout=580))
 except urllib.error.HTTPError as e: sys.exit(f'{name}: {e.code} {e.read()[:900].decode()}')

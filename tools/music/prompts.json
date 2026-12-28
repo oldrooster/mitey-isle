@@ -1,14 +1,46 @@
 {
-  "_about": "Lyria 4 prompts, one per area. {rules} is added to every one.",
+  "_about": "Lyria 4 prompts, one per area. _rules is added to every one, or _sparse where it says rules: sparse (the lighter, more whimsical style).",
   "_rules": "Instrumental background music for a children's storybook exploration game. Exactly five minutes long. Structure: one 16-bar tune (section A) and one 16-bar answer (section B), played over and over as A B A B A B to the very end, with the same instruments, same arrangement, same loudness and same notes every time, so the last 32 bars are an exact repeat of the first 32 bars. Start immediately on the downbeat with the full groove already playing: no intro, no build, no drop, no breakdown, no ending, no ritardando, no fade-out, because it loops. Strict constant tempo, no tempo changes, no key change. Warm, acoustic, uncluttered, melodic but gentle enough to sit under footsteps and voices for a long time. No vocals, no choir, no speech, no sound effects.",
-  "cove": { "bpm": 96, "p": "A cheerful pirate harbour town in the sunshine. Lilting sea-shanty feel in 4/4 with a swung lilt, 96 BPM, D dorian to D major colour. Concertina and fiddle trading a simple whistleable tune, plucked mandolin, nylon guitar, upright bass, light hand drum and tambourine." },
-  "plains": { "bpm": 88, "p": "Green rolling meadows around an ancient hedge labyrinth. Curious, sunny and a little mysterious pastoral folk, 88 BPM, 4/4, G major with a lydian touch. Recorder and flute melody, harp arpeggios, pizzicato strings, soft celesta sparkles, gentle bodhran." },
-  "peaks": { "bpm": 76, "p": "High snowy mountains with cold clear air and long views. Calm, majestic, wide-open, 76 BPM, 4/4, E minor to G major. Glassy music box and hammered dulcimer ostinato, soft low strings, distant solo horn, wooden flute, sleigh bells very lightly on the beat." },
-  "canyon": { "bpm": 92, "p": "A great red rock canyon with rope bridges and forgotten mines. Dusty, adventurous, playful western folk, 92 BPM, 4/4, A mixolydian. Loping clip-clop woodblock groove, twangy acoustic and baritone guitar, banjo rolls, harmonica melody, whistled-style ocarina, upright bass." },
-  "swamp": { "bpm": 80, "p": "A misty lantern-lit swamp with a friendly witch. Sneaky, spooky-cute, never scary, 80 BPM, 4/4, C minor. Pizzicato strings tiptoeing, bass clarinet and bassoon melody, marimba, kalimba, soft wooden percussion, a little glass harmonica shimmer." },
-  "jungle": { "bpm": 100, "p": "A lush tropical jungle with vine-covered temples and waterfalls. Bright, bouncy, adventurous, 100 BPM, 4/4, F major pentatonic. Marimba and balafon interlocking patterns, bamboo flute melody, kalimba, shakers, congas and log drum played softly, warm acoustic bass." },
-  "dunes": { "bpm": 84, "p": "Golden desert dunes, a hidden oasis and half-buried ruins. Warm, dreamy, wandering, 84 BPM, 4/4, D phrygian dominant. Oud and qanun plucked patterns, ney flute melody, soft frame drum and riq, low sustained strings, a few finger cymbals." },
-  "reef": { "bpm": 72, "p": "A turquoise coral reef and the open sea, floating and sparkling. Peaceful, weightless, dreamy, 72 BPM, 4/4, B flat major seventh colours. A clear steady gentle pulse on every beat from brushed shaker and round bass. Harp arpeggio pattern, vibraphone, soft steel pan melody, warm electric piano, airy flute." },
-  "temple": { "bpm": 78, "p": "Thinking music for a puzzle inside an ancient sun temple where beams of light bounce between golden mirrors. Quiet, curious, glowing, 78 BPM, 4/4, E minor pentatonic with a hopeful lift. Sparse kalimba and santur pattern, soft clay-pot percussion, low ney flute phrases with long gaps, glass bells, warm drone. Very minimal and unobtrusive." },
-  "mine": { "bpm": 104, "p": "Thinking music for a clever puzzle in an underground railway yard full of runaway mine carts. Playful, tinkering, clockwork, 104 BPM, 4/4, G minor. A steady soft train-like chug of brushes, washboard and muted anvil taps, plucked bass, banjo and pizzicato strings trading little mischievous phrases, clarinet answers, low tuba puffs. Light and unobtrusive." }
+  "cove": {
+    "bpm": 84,
+    "rules": "sparse",
+    "p": "A sleepy, slightly silly pirate port in the Caribbean where something mischievous is always about to happen. Whimsical, comic, laid-back tropical pirate music for a classic point-and-click style adventure, 84 BPM, 4/4 with a lazy swing, D minor with a cheeky wink. A lightly plucked nylon guitar on the off-beats like slow calypso and reggae, a soft round upright bass playing only a few notes per bar, gentle bongos and a quiet shaker. One lead at a time plays a short, quirky, memorable, whistleable tune: first marimba, then ocarina, then a small wheezy concertina."
+  },
+  "plains": {
+    "bpm": 88,
+    "p": "Green rolling meadows around an ancient hedge labyrinth. Curious, sunny and a little mysterious pastoral folk, 88 BPM, 4/4, G major with a lydian touch. Recorder and flute melody, harp arpeggios, pizzicato strings, soft celesta sparkles, gentle bodhran."
+  },
+  "peaks": {
+    "bpm": 76,
+    "p": "High snowy mountains with cold clear air and long views. Calm, majestic, wide-open, 76 BPM, 4/4, E minor to G major. Glassy music box and hammered dulcimer ostinato, soft low strings, distant solo horn, wooden flute, sleigh bells very lightly on the beat."
+  },
+  "canyon": {
+    "bpm": 92,
+    "p": "A great red rock canyon with rope bridges and forgotten mines. Dusty, adventurous, playful western folk, 92 BPM, 4/4, A mixolydian. Loping clip-clop woodblock groove, twangy acoustic and baritone guitar, banjo rolls, harmonica melody, whistled-style ocarina, upright bass."
+  },
+  "swamp": {
+    "bpm": 80,
+    "p": "A misty lantern-lit swamp with a friendly witch. Sneaky, spooky-cute, never scary, 80 BPM, 4/4, C minor. Pizzicato strings tiptoeing, bass clarinet and bassoon melody, marimba, kalimba, soft wooden percussion, a little glass harmonica shimmer."
+  },
+  "jungle": {
+    "bpm": 100,
+    "p": "A lush tropical jungle with vine-covered temples and waterfalls. Bright, bouncy, adventurous, 100 BPM, 4/4, F major pentatonic. Marimba and balafon interlocking patterns, bamboo flute melody, kalimba, shakers, congas and log drum played softly, warm acoustic bass."
+  },
+  "dunes": {
+    "bpm": 84,
+    "p": "Golden desert dunes, a hidden oasis and half-buried ruins. Warm, dreamy, wandering, 84 BPM, 4/4, D phrygian dominant. Oud and qanun plucked patterns, ney flute melody, soft frame drum and riq, low sustained strings, a few finger cymbals."
+  },
+  "reef": {
+    "bpm": 72,
+    "p": "A turquoise coral reef and the open sea, floating and sparkling. Peaceful, weightless, dreamy, 72 BPM, 4/4, B flat major seventh colours. A clear steady gentle pulse on every beat from brushed shaker and round bass. Harp arpeggio pattern, vibraphone, soft steel pan melody, warm electric piano, airy flute."
+  },
+  "temple": {
+    "bpm": 78,
+    "p": "Thinking music for a puzzle inside an ancient sun temple where beams of light bounce between golden mirrors. Quiet, curious, glowing, 78 BPM, 4/4, E minor pentatonic with a hopeful lift. Sparse kalimba and santur pattern, soft clay-pot percussion, low ney flute phrases with long gaps, glass bells, warm drone. Very minimal and unobtrusive."
+  },
+  "mine": {
+    "bpm": 104,
+    "p": "Thinking music for a clever puzzle in an underground railway yard full of runaway mine carts. Playful, tinkering, clockwork, 104 BPM, 4/4, G minor. A steady soft train-like chug of brushes, washboard and muted anvil taps, plucked bass, banjo and pizzicato strings trading little mischievous phrases, clarinet answers, low tuba puffs. Light and unobtrusive."
+  },
+  "_sparse": "Instrumental background music for a children's storybook pirate adventure game. Exactly five minutes long. VERY SPARSE and uncluttered: never more than four quiet instruments at once, short melodic phrases of two bars followed by two bars of rest with only the light rhythm underneath, lots of air and silence between notes, no fast runs, no strumming, no layered counter-melodies, no fiddle, no big drums, no strings, no orchestra, no epic or cinematic feeling. Structure: one 16-bar tune (section A) and one 16-bar answer (section B), played over and over as A B A B A B to the very end, same tempo, same loudness and same notes every time, so the last 32 bars are an exact repeat of the first 32 bars. Start immediately on the downbeat: no intro, no build, no drop, no ending, no ritardando, no fade-out, because it loops. Strict constant tempo, no key change. Dry, close, warm, acoustic recording. No vocals, no choir, no speech, no sound effects."
 }
