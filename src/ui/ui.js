@@ -42,7 +42,7 @@ export class UI {
   act(n) { if (n === this.an) return; this.an = n; $('#b-act use').setAttribute('href', '#i-' + n); $('#b-act').setAttribute('aria-label', { turn: 'Turn, push or take', cart: 'Ride the cart', talk: 'Talk', door: 'Open or close door', boat: 'Board or leave boat' }[n]); }
   banner(small, big, t = 3800) { const b = $('#banner'); b.querySelector('small').textContent = small; b.querySelector('strong').textContent = big; b.classList.add('on'); clearTimeout(this.bt); this.bt = setTimeout(() => b.classList.remove('on'), t); }
   hint(m, t = 5000) { const b = $('#hint'); b.textContent = m; b.classList.add('on'); clearTimeout(this.ht); this.ht = setTimeout(() => b.classList.remove('on'), t); }
-  prompt(m) { if (m === this.pm) return; this.pm = m; const b = $('#prompt'); if (m) b.textContent = m; b.classList.toggle('on', !!m); }
+  prompt(m) { if (m === this.pm) return; this.pm = m; const b = $('#prompt'); if (m) { b.textContent = m; b.classList.toggle('keep', m.endsWith('start again')); } b.classList.toggle('on', !!m); }
   pad(act, down, label) { $('#b-act').classList.toggle('show', act); $('#b-down').classList.toggle('show', down); if (label !== this.jl) $('#jump-l').textContent = this.jl = label; }
   tools(v) { if (v !== this.tv) { this.tv = v; $('#tools').hidden = !v; } }
   fps(t) { const f = $('#fps'); f.hidden = !t; if (t) f.textContent = t; }

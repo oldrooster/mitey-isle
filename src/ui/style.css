@@ -51,3 +51,7 @@ h1, h2, #banner strong { font-family: Almendra, Alegreya, Georgia, serif; font-w
 @media (max-height: 520px) { .chip { min-height: 44px; font-size: 15px; } }
 body.sky #mini, body.sky #count, body.sky .chip span { display: none; } body.sky .chip { padding: 0; width: 52px; min-height: 52px; justify-content: center; } body.sky #tools { right: calc(16px + var(--sr)); top: calc(80px + var(--st)); }
 @media (max-width: 600px) { #tools { right: calc(16px + var(--sr)); top: calc(80px + var(--st)); } .chip { padding: 0; width: 52px; min-height: 52px; justify-content: center; } .chip span { display: none; } #banner { top: calc(200px + var(--st)); max-width: 84vw; } body.touch #hint { bottom: calc(210px + var(--sb)); width: 84vw; } body.touch #prompt { bottom: calc(270px + var(--sb)); } }
+/* on a touch screen the gold button says it all, so no words, except before starting a whole puzzle again */
+body.touch #prompt:not(.keep) { display: none; }
+#b-act.show::after { content: ''; position: absolute; inset: -5px; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 4px #ffe9a0, 0 0 20px 8px #ffd23ecc; animation: glow 1.5s ease-in-out infinite alternate; } @keyframes glow { from { opacity: .3; transform: scale(.97); } to { opacity: 1; transform: scale(1.07); } }
+@media (prefers-reduced-motion: reduce) { #b-act.show::after { animation: none; opacity: .85; } }
