@@ -16,7 +16,7 @@ The mirror temple was judged "good difficulty", after two harder rooms were adde
 - No spoilers: menus never name a puzzle until it has been finished once.
 
 ## Music
-Lyria 4 only (`tools/music`, needs the Gemini key). Always ask for a five minute track, it costs the same as a short one, and use as much of it as will loop seamlessly. One track per area, matched to its theme.
+Lyria 4 only (`tools/music`, needs the Gemini key). Always ask for a five minute track, it costs the same as a short one, and use as much of it as will loop seamlessly. One track per area, matched to its theme. It must be background: light, laid back, no lead melody, three soft instruments at most (the `calm` prompt rules). Busy or tuneful tracks were rejected as distracting.
 
 ## House rules
 - Run `npm run bake` after changing `layout.js` heights, paths, sites or tunnels, then `npm run build`.

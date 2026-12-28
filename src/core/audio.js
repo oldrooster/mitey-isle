@@ -1,7 +1,7 @@
 // Surf, wind, birds, crickets and footsteps are synthesised here. The music is recorded (score.js); a synthesised shanty fills in when it cannot be fetched.
 import { clamp } from './noise.js'; import { Score } from './score.js';
 const N = n => 440 * Math.pow(2, (n - 69) / 12);
-const TAPE = .75; // how loud the recorded music sits under everything else
+const TAPE = .5; // how loud the recorded music sits under everything else
 export class Audio {
   constructor() { this.on = false; this.vol = .8; this.mus = .5; }
   start() { if (this.on) { this.ctx.resume(); return; } const C = window.AudioContext || window.webkitAudioContext; if (!C) return; const c = this.ctx = new C(); c.resume(); this.on = true; this.master = c.createGain(); this.master.gain.value = this.vol; const cp = c.createDynamicsCompressor(); this.master.connect(cp).connect(c.destination); this.music = c.createGain(); this.music.gain.value = this.mus * .5; const dl = c.createDelay(1), fb = c.createGain(), wet = c.createGain(); dl.delayTime.value = .31; fb.gain.value = .32; wet.gain.value = .28; this.music.connect(this.master); this.music.connect(dl); dl.connect(fb).connect(dl); dl.connect(wet).connect(this.master); this.tape = c.createGain(); this.tape.gain.value = this.mus * TAPE; this.tape.connect(this.master); this.score = new Score(c, this.tape);

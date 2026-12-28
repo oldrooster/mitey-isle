@@ -1,10 +1,15 @@
 {
-  "_about": "Lyria 4 prompts, one per area. _rules is added to every one, or _sparse where it says rules: sparse (the lighter, more whimsical style).",
+  "_about": "Lyria 4 prompts, one per area. _rules is added to each, or _calm where it says rules: calm. Calm is the newer style: the first tracks were too busy, and tunes with a lead melody were distracting. cove_alt is a spare take, not in the game.",
   "_rules": "Instrumental background music for a children's storybook exploration game. Exactly five minutes long. Structure: one 16-bar tune (section A) and one 16-bar answer (section B), played over and over as A B A B A B to the very end, with the same instruments, same arrangement, same loudness and same notes every time, so the last 32 bars are an exact repeat of the first 32 bars. Start immediately on the downbeat with the full groove already playing: no intro, no build, no drop, no breakdown, no ending, no ritardando, no fade-out, because it loops. Strict constant tempo, no tempo changes, no key change. Warm, acoustic, uncluttered, melodic but gentle enough to sit under footsteps and voices for a long time. No vocals, no choir, no speech, no sound effects.",
   "cove": {
-    "bpm": 84,
-    "rules": "sparse",
-    "p": "A sleepy, slightly silly pirate port in the Caribbean where something mischievous is always about to happen. Whimsical, comic, laid-back tropical pirate music for a classic point-and-click style adventure, 84 BPM, 4/4 with a lazy swing, D minor with a cheeky wink. A lightly plucked nylon guitar on the off-beats like slow calypso and reggae, a soft round upright bass playing only a few notes per bar, gentle bongos and a quiet shaker. One lead at a time plays a short, quirky, memorable, whistleable tune: first marimba, then ocarina, then a small wheezy concertina."
+    "bpm": 70,
+    "rules": "calm",
+    "p": "A lazy warm afternoon in a little Caribbean pirate harbour, boats rocking at their moorings. Light, dreamy, gently whimsical island mood, 70 BPM, 4/4, C major. Soft low marimba with felt mallets playing a slow rocking pattern, a warm mellow electric piano holding long quiet chords, and a round soft bass."
+  },
+  "cove_alt": {
+    "bpm": 72,
+    "rules": "calm",
+    "p": "A lazy warm afternoon in a little Caribbean pirate harbour, feet up in a hammock. Light, laid-back, gently whimsical island mood, 72 BPM, 4/4, F major. Softly finger-picked nylon-string guitar playing slow easy chords, a round mellow upright bass on the first and third beats, and a barely-there shaker."
   },
   "plains": {
     "bpm": 88,
@@ -42,5 +47,5 @@
     "bpm": 104,
     "p": "Thinking music for a clever puzzle in an underground railway yard full of runaway mine carts. Playful, tinkering, clockwork, 104 BPM, 4/4, G minor. A steady soft train-like chug of brushes, washboard and muted anvil taps, plucked bass, banjo and pizzicato strings trading little mischievous phrases, clarinet answers, low tuba puffs. Light and unobtrusive."
   },
-  "_sparse": "Instrumental background music for a children's storybook pirate adventure game. Exactly five minutes long. VERY SPARSE and uncluttered: never more than four quiet instruments at once, short melodic phrases of two bars followed by two bars of rest with only the light rhythm underneath, lots of air and silence between notes, no fast runs, no strumming, no layered counter-melodies, no fiddle, no big drums, no strings, no orchestra, no epic or cinematic feeling. Structure: one 16-bar tune (section A) and one 16-bar answer (section B), played over and over as A B A B A B to the very end, same tempo, same loudness and same notes every time, so the last 32 bars are an exact repeat of the first 32 bars. Start immediately on the downbeat: no intro, no build, no drop, no ending, no ritardando, no fade-out, because it loops. Strict constant tempo, no key change. Dry, close, warm, acoustic recording. No vocals, no choir, no speech, no sound effects."
+  "_calm": "Quiet instrumental underscore for exploring in a storybook adventure game: it stays in the background, and the player should almost forget it is there. Exactly five minutes long. There is no lead melody and no solo: just a soft, simple accompaniment with an occasional three or four note phrase, then plenty of open space. Played very gently, with soft attacks, mellow rounded tone, low intensity and even, quiet dynamics. Only three instruments. The same relaxed 8-bar pattern repeats with tiny variations from the first second to the last, at one constant tempo, in one key, with no intro, build, climax, ending or fade-out, because it loops. Instrumental only."
 }
