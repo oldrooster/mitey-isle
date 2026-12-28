@@ -1,5 +1,6 @@
 # Turns a raw take into a seamless loop, cut into short overlapping pieces the game can stream:
 #   python3 tools/music/loop.py take.mp3 cove 96 [seam.wav]        (needs numpy and ffmpeg)
+# LEVEL=-21.5 makes it quieter than the usual -19 (the cove is), BARS=40 forces its length.
 # The loop starts on a beat, lasts whole 4-bar phrases, and is as long as it can be while the music either side of the join
 # still matches in harmony, tone and rhythm. Half a beat of blend hides the join. Pieces overlap, so MP3 padding never shows.
 import json, os, subprocess, sys
@@ -43,7 +44,7 @@ cost, a, n = best[0]; i, j, wave = join(a, n); X = int(per * H / 2)
 # blend over the half beat before the join, then make the start of that beat the first thing heard
 i0, j0 = max(0, i - 64), j - 64 - max(0, 64 - i); out = x[i0:j0].copy(); t = np.linspace(0, 1, X)[:, None]; h = min(X, i0)
 if h > SR * .05: t = np.linspace(0, 1, h)[:, None]; rho = np.clip(np.mean(x[i0 - h:i0] * x[j0 - h:j0]) / (np.sqrt(np.mean(x[i0 - h:i0] ** 2) * np.mean(x[j0 - h:j0] ** 2)) + 1e-9), 0, 1); out[-h:] = (x[j0 - h:j0] * np.cos(t * np.pi / 2) + x[i0 - h:i0] * np.sin(t * np.pi / 2)) / np.sqrt(1 + rho * 2 * np.cos(t * np.pi / 2) * np.sin(t * np.pi / 2))
-gain = 10 ** (-19 / 20) / np.sqrt(np.mean(out ** 2)); gain = min(gain, .97 / np.abs(out).max()); out *= gain
+gain = 10 ** (float(os.environ.get('LEVEL', -19)) / 20) / np.sqrt(np.mean(out ** 2)); gain = min(gain, .97 / np.abs(out).max()); out *= gain
 N = len(out); lap = int(LAP * SR); cnt = round(N / SR / PIECE); cut = [round(k * N / cnt) for k in range(cnt + 1)]; d = f'{root}/public/music/{name}'; os.makedirs(d, exist_ok=True); [os.remove(f'{d}/{q}') for q in os.listdir(d)]
 for k in range(cnt): seg = out[np.arange(cut[k] - lap, cut[k + 1] + lap) % N]; subprocess.run(['ffmpeg', '-v', 'error', '-y', '-f', 'f32le', '-ac', '2', '-ar', str(SR), '-i', '-', '-c:a', 'libmp3lame', '-b:a', '112k', '-map_metadata', '-1', f'{d}/{k}.mp3'], input=seg.astype(np.float32).tobytes(), check=True)
 man = f'{root}/src/core/tracks.json'; M = json.load(open(man)) if os.path.exists(man) else {}; M[name] = [round(c / SR, 5) for c in cut]; json.dump(dict(sorted(M.items())), open(man, 'w'), separators=(',', ':'))
