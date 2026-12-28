@@ -154,17 +154,17 @@ export const TUNNELS = [
 });
 // the mirror rooms under the Temple of the Sun, in the temple's own frame: x right, z towards the gate.
 // Heights are relative to y. See sunmaze.js for the grid.
-export const SUN = (() => { const [x, z] = W(230, 625), rot = 25 * Math.PI / 180; return { x, z, rot, y: 9, floor: -6.4, H: 5.4, HM: 7, top: 1.2, zt: -13.8, zb: -24.3 }; })();
+export const SUN = (() => { const [x, z] = W(230, 625), rot = 25 * Math.PI / 180; return { x, z, rot, y: 9, floor: -6.4, H: 5.4, HM: 7, top: 1.2, zt: -13.8, zb: -24.3, lens: [-19, 2.95, 3] }; })();
 export const sunLocal = (x, z) => { const c = Math.cos(SUN.rot), n = Math.sin(SUN.rot), a = x - SUN.x, b = z - SUN.z; return [a * c - b * n, a * n + b * c]; };
-{ const c = Math.cos(SUN.rot), n = Math.sin(SUN.rot), at = (x, y, z) => [SUN.x + x * c + z * n, SUN.y + y, SUN.z - x * n + z * c], P = [[-10, -79], [42, -79], [42, -12], [-10, -12]].map(p => at(p[0], 0, p[1]));
+{ const c = Math.cos(SUN.rot), n = Math.sin(SUN.rot), at = (x, y, z) => [SUN.x + x * c + z * n, SUN.y + y, SUN.z - x * n + z * c], P = [[-30, -79], [42, -79], [42, -12], [-30, -12]].map(p => at(p[0], 0, p[1]));
   TUNNELS.push({ id: 'suntemple', style: 'sun', sun: true, r: 1.3, h: 3, line: [at(0, SUN.top, -13.2), at(0, SUN.floor, SUN.zb), at(8, SUN.floor, -40), at(2, SUN.floor, -72)], portals: [{ p: at(0, SUN.top, -13.2), out: [n, c] }], box: [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[2])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[2]))] }); }
 function sunAt(t, x, z, pad) {
   const [lx, lz] = sunLocal(x, z); if (lz > -13.2 || lz < -78 - pad) return null; const room = { sun: 1 };
   if (lz > -24.6) return Math.abs(lx) < 1.3 + Math.min(pad, .5) ? { t, d: 0, y: SUN.y + SUN.floor + (SUN.top - SUN.floor) * Math.max(0, Math.min(1, (lz - SUN.zb) / (SUN.zt - SUN.zb))), h: 3 } : null;
-  if (lz > -58.5) return lx > -9 && lx < 41 ? { t, d: 0, y: SUN.y + SUN.floor, h: SUN.H, room } : null; return lx > -9 && lx < 13 ? { t, d: 0, y: SUN.y + SUN.floor, h: SUN.HM, room } : null;
+  if (lz > -58.5) return lx > (lz > -41.5 ? -9 : -25) && lx < 41 ? { t, d: 0, y: SUN.y + SUN.floor, h: SUN.H, room } : null; return lx > -29 && lx < 13 ? { t, d: 0, y: SUN.y + SUN.floor, h: SUN.HM, room } : null;
 }
 // how high the dunes must be here so nothing under the temple shows
-export function sunCover(x, z) { const [a, b] = sunLocal(x, z), f = (x0, x1, z0, z1) => Math.hypot(Math.max(x0 - a, 0, a - x1), Math.max(z0 - b, 0, b - z1)); return [[f(-9, 41, -58, -26), SUN.y + SUN.floor + SUN.H + 2.6], [f(-9, 13, -78.5, -57), SUN.y + SUN.floor + SUN.HM + 2.6]]; }
+export function sunCover(x, z) { const [a, b] = sunLocal(x, z), f = (x0, x1, z0, z1) => Math.hypot(Math.max(x0 - a, 0, a - x1), Math.max(z0 - b, 0, b - z1)); return [[f(-9, 41, -58, -26), SUN.y + SUN.floor + SUN.H + 2.6], [f(-25, 0, -58, -41), SUN.y + SUN.floor + SUN.H + 2.6], [f(-29, 13, -78.5, -57), SUN.y + SUN.floor + SUN.HM + 2.6]]; }
 export function tunnelAt(x, z, pad = 0) { // → {t, d, y, h} nearest tunnel floor and headroom, or null
   for (const t of TUNNELS) {
     const b = t.box; if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue; if (t.sun) { const q = sunAt(t, x, z, pad); if (q) return q; continue; }

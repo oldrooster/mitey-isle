@@ -12,7 +12,7 @@ import { Wildlife } from './world/wildlife.js';
 import { Doors } from './world/doors.js';
 import { Folk, FOLK } from './world/folk.js';
 import { SunTemple } from './world/suntemple.js';
-import { ROOMS } from './world/sunmaze.js';
+import { ROOMS, LAST } from './world/sunmaze.js';
 import { PIRATE } from './world/story.js';
 import { Physics } from './player/physics.js';
 import { Controller } from './player/controller.js';
@@ -98,7 +98,9 @@ function use(t = target()) {
 function puzzleEvent(n, v) {
   if (['turn', 'push', 'glass', 'lit'].includes(n)) audio.fx(n, v);
   else if (n === 'solved') { audio.fx('gate', v); saveNow(); }
-  else if (n === 'room') v === 0 ? ui.banner(`${PIRATE.short} was here`, ROOMS[0].name, 4200) : v === 7 ? ui.banner('At last', "The Sun King's Chamber", 4200) : ui.banner(`Mirror room ${v} of 6`, ROOMS[v].name, 3600);
+  else if (n === 'room') v === 0 ? ui.banner(`${PIRATE.short} was here`, ROOMS[0].name, 4200) : v === LAST ? ui.banner('At last', "The Sun King's Chamber", 4200) : ui.banner(`Mirror room ${v} of ${LAST - 1}`, ROOMS[v].name, 3600);
+  else if (n === 'aim') { audio.fx('push'); ui.hint(input.touch ? 'Drag, or use the stick, to swing the light. Hit the mirror with the little sun on top.' : 'Move the mouse, or use W A S D, to swing the light. Hit the mirror with the little sun on top.', 9000); }
+  else if (n === 'lock') { audio.fx('lit', 0); ui.hint('Got it! Now turn the mirrors to carry the light to the golden door.', 7000); saveNow(); }
   else if (n === 'hint') { audio.fx('chirp'); ui.hint('Biscuit: ' + v, 11000); }
   else if (n === 'piece') { audio.fx('secret'); saveNow(); ui.open('quarry'); }
   else if (n === 'gong') { audio.fx('gate', -12); const l = LANDMARKS.find(q => q.id === 'deserttemple'); travel(l).then(() => { temple.reset(); saveNow(); }); setTimeout(() => ui.hint('The mirrors have turned themselves back to the start.', 6000), 1500); }
@@ -107,9 +109,9 @@ function hush() { talk = null; ui.talk(null); }
 let acc = 0, hudN = 0, frames = 0, last = 0, fpsT = 0, ms = 16, dynT = 0;
 function step(dt, render = true) {
   time += dt; U.uTime.value = time; const inp = input.frame(dt); if (inp.menu && state === 'play') { ui.paused ? ui.close() : ui.open('menu'); } if (inp.map && state === 'play') { ui.stack[0] === 'map' ? ui.close() : ui.paused || ui.open('map'); }
-  st.room = doors.room(ctl.pos); ctl.indoor = !!st.room || !!phys.inTunnel(ctl.pos)?.t.sun || temple.room >= 0; const tgt = target(); if (inp.action && tgt && !busyTravel) { use(tgt); inp.action = false; } if (talk && Math.hypot(talk.c.x - ctl.pos.x, talk.c.z - ctl.pos.z) > 5) hush();
+  st.room = doors.room(ctl.pos); ctl.indoor = !!st.room || !!phys.inTunnel(ctl.pos)?.t.sun || temple.room > 0 || !temple.room && temple.roof; const tgt = target(); if (inp.action && tgt && !busyTravel) { use(tgt); inp.action = false; } if (temple.aiming) { if (!ui.paused) temple.steer(inp, dt, settings.invertY); inp.move.x = inp.move.y = inp.lookX = inp.lookY = inp.zoom = 0; inp.jump = inp.jumpHeld = inp.down = inp.downHeld = inp.spy = false; } if (talk && Math.hypot(talk.c.x - ctl.pos.x, talk.c.z - ctl.pos.z) > 5) hush();
   if (!busyTravel) { if (ctl.mode !== 'sail') boat.moor(ctl.pos); const n = Math.ceil(dt / .034); for (let i = 0; i < n; i++) { if (i) inp.jump = inp.action = inp.down = false; ctl.update(dt / n, time, inp, cam.yaw, cam.pitch); } if (ctl.mode === 'ground') folk.push(ctl.pos); if (ctl.mode !== 'sail') { boat.speed = damp(boat.speed, 0, 1, dt); boat.settle(time, dt); } }
-  const p = ctl.pos, m = ctl.mode; st.pos.copy(p); st.y = p.y; U.uPlayer.value.copy(p); region(dt); camUpdate(dt, inp);
+  const p = ctl.pos, m = ctl.mode; st.pos.copy(p); st.y = p.y; U.uPlayer.value.copy(p); region(dt); camUpdate(dt, inp); if (temple.aiming) temple.view(camera); if (st.aim && !temple.aiming) { cam.snap = true; cam.yaw = ctl.yaw; } st.aim = temple.aiming;
   const cwl = world.waterLevel(camera.position.x, camera.position.z), cg = world.height(camera.position.x, camera.position.z); const tun = phys.inTunnel(p), ctun = phys.inTunnel(camera.position); st.under = !ctun && camera.position.y < cwl + waveHeight(camera.position.x, camera.position.z, time, cwl - cg) * (cwl ? 0 : 1) - .02 && cg < cwl; sky.under = st.under ? 1 : 0; sky.depth = cwl - camera.position.y; st.cave = damp(st.cave, tun ? 1 : 0, 3, dt); let mouth = 1; if (tun) for (const { p: q0 } of tun.t.portals) mouth = Math.min(mouth, smooth(4, 16, Math.hypot(p.x - q0[0], p.z - q0[2]))); st.cv = damp(st.cv || 0, tun ? mouth : 0, 4, dt); st.in = damp(st.in || 0, st.room ? 1 : 0, 6, dt); st.lit = Math.max(st.cv, st.in * .75); sky.cave = st.cv; for (const mt of [mitey.userData.mat, heroMat]) mt.userData.uCave.value = Math.max(st.cv * .8, st.in * .5); water.u.uUnder.value = st.under ? 1 : 0;
   sky.update(dt, p, st.region); settings.hour = sky.hour; water.u.uFogC.value.copy(sky.u.uFogC.value); water.u.uZen.value.copy(sky.u.uZen.value); water.u.uFar.value = sky.fog.far; water.update(camera.position); fx.au.uPx.value = renderer.domElement.height / (2 * Math.tan(camera.fov * Math.PI / 360));
   // pose Mitey, her glider and Biscuit the parrot
