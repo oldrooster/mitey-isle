@@ -163,7 +163,7 @@ for (const t of L.TUNNELS) {
   for (const { p, out } of t.portals) box(p[0] - 26, p[2] - 26, p[0] + 26, p[2] + 26, (x, z, q) => {
     const dx = x - p[0], dz = z - p[2], a = dx * out[0] + dz * out[1], s = Math.abs(dx * out[1] - dz * out[0]);
     if (a > -.6 && a < 24) H[q] = lerp(p[1], H[q], Math.max(smooth(8, 22, a), smooth(6, 13, s)));
-    else if (t.rail || t.grid) { if (a <= -.6 && a > -5.6) H[q] = lerp(p[1] + 7.5, H[q], smooth(3.4, 8, s)); } // a notch, so the cliff above stays whole
+    else if (t.rail || t.grid) { if (a <= -.6 && a > -5.6) H[q] = lerp(p[1] + (t.grid?.notch || 7.5), H[q], smooth(3.4, 8, s)); } // a notch, so the cliff above stays whole
     else if (a <= -.6 && a > -12) H[q] = Math.max(H[q], lerp(p[1] + (t.room ? 5.6 : 8.5), H[q], smooth(8, 16, s)));
   });
 }

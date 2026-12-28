@@ -180,18 +180,20 @@ function mineAt(t, x, z, pad) {
   if (x > v[0] - q && x < v[1] + q && z > v[2] - q && z < v[3] + q) return at(MINE.H + 1); void c;
   return hall(Z(MINE.in)) || (x > X(42) && hall(Z(MINE.out))) || hall(MINE.home);
 }
-// The Frozen Observatory and Griselda's Potion Cellar: two dungeons on the same plan, a grid of c-metre cells.
+// The Frozen Observatory, Griselda's Potion Cellar, the Singing Pyramid and the Drowned Palace: dungeons on the same plan, a grid of c-metre cells.
 // In a dungeon's own frame u runs inwards from the front door and v across. Four rooms go in, a corridor turns, four come back,
-// and the last one opens into a big chamber with its own way back to the front hall. The rooms are in ice.js and potions.js.
-const grid = (id, px, pz, y, rot, o) => ({ id, x: px, z: pz, y, rot, c: 2.2, H: 5, HV: 5, hall: 24, drop: 0, enter: 3, w: 9, d: 8, dolls: [], ...o });
+// and the last one opens into a big chamber with its own way back to the front hall. The rooms are in ice.js, potions.js, songs.js and tides.js.
+const grid = (id, px, pz, y, rot, o) => ({ id, x: px, z: pz, y, rot, c: 2.2, H: 5, HV: 5, hall: 24, drop: 0, run: 17.6, enter: 3, w: 9, d: 8, dolls: [], ...o });
 export const GRIDS = [
   grid('frozen', 102, -502, 117.3, 120 * Math.PI / 180, { HV: 8.4 }),
-  grid('cellar', 636, -448, 1.5, 0, { drop: 11, mound: 13, dolls: [[0, 19, 4, 4], [7, 19, 4, 4]] })
+  grid('cellar', 636, -448, 1.5, 0, { drop: 11, mound: 13, dolls: [[0, 19, 4, 4], [7, 19, 4, 4]] }),
+  grid('choir', 745, -37.5, 15, 0, { drop: 11, HV: 8, notch: 4 }), // the way in is cut into the west face of the Great Pyramid
+  grid('palace', 832, 352, 3, 0, { drop: 18, run: 27, hall: 33.4, H: 6.6, HV: 7.6, mound: 13 }) // under the sea off the beach by the grotto
 ];
 export const gridLocal = (G, x, z) => { const c = Math.cos(G.rot), n = Math.sin(G.rot), a = x - G.x, b = z - G.z; return [a * c - b * n, a * n + b * c]; };
 export const gridWorld = (G, u, v) => { const c = Math.cos(G.rot), n = Math.sin(G.rot); return [G.x + u * c + v * n, G.z - u * n + v * c]; };
 export const gridU = (G, X) => G.hall + G.c * (X + 1), gridV = (G, Z) => G.c * (Z - G.enter); // grid column and row to metres
-export const gridFloor = (G, u) => -G.drop * Math.max(0, Math.min(1, (u - 3) / 17.6)); // the front hall may run downhill
+export const gridFloor = (G, u) => -G.drop * Math.max(0, Math.min(1, (u - 3) / G.run)); // the front hall may run downhill
 const gridRects = G => { const U = X => gridU(G, X), V = Z => gridV(G, Z), y = -G.drop; return [[U(-1.5), U(41.5), V(-.5), V(16.5), y, G.H], [U(-8.5), U(-1.5), V(8.5), V(16.5), y, G.HV], [U(-2.5), U(-1.5), V(3.7), V(8.6), y, 3.4], ...G.dolls.map(q => [U(q[0] - .5), U(q[0] + q[2] - .5), V(q[1] - .5), V(q[1] + q[3] - .5), y, G.H])]; };
 for (const G of GRIDS) { G.rects = gridRects(G); const at = (u, v) => { const [x, z] = gridWorld(G, u, v); return [x, G.y + gridFloor(G, u), z]; }, u1 = gridU(G, 43), v0 = gridV(G, -2), v1 = Math.max(gridV(G, 18), ...G.rects.map(r => r[3] + 3)), P = [at(-4, v0), at(u1, v0), at(u1, v1), at(-4, v1)];
   TUNNELS.push({ id: G.id, style: 'grid', grid: G, r: 2.3, h: 3.6, line: [at(0, 0), at(G.hall, 0), at(gridU(G, 20), gridV(G, 8))], portals: [{ p: at(0, 0), out: [-Math.cos(G.rot), Math.sin(G.rot)] }], box: [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[2])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[2]))] }); }
@@ -331,8 +333,8 @@ export const LANDMARKS = [
   L('canyon', 'Canyon Floor', 'canyon', 334, 325, 334, 325, 30), L('mineyard', 'Forgotten Mines', 'canyon', 262, 270, 256, 276, 32), L('lowermine', 'Lower Diggings', 'canyon', 238, 374, 250, 380, 26), L('eastmine', 'East Shaft', 'canyon', 418, 392, 424, 399, 26), L('railway', 'The Runaway Railway', 'canyon', 257, 242.6, 262.3, 243.2, 24), L('bridge', 'Rickety Bridge', 'canyon', 304, 269.7, 297.6, 270.1, 20),
   L('oasis', 'Desert Oasis', 'dunes', 312, 522, 335, 503, 60), L('desertruin', 'Sunken Colonnade', 'dunes', 200, 455, 206, 469, 40), L('deserttemple', 'Temple of the Sun', 'dunes', 230, 625, 240, 642, 42), L('tomb', "Smuggler's Tomb", 'dunes', 360, 458, 360, 474, 24), L('smugglercave', "Smuggler's Tunnel", 'dunes', 424, 498, 424, 490, 20),
   L('swampgate', 'Lantern Boardwalk', 'swamp', 757, 325, 750, 329, 25), L('witch', "The Witch's Hut", 'swamp', 868, 262, 862, 256, 24), L('cellar', "Griselda's Cellar", 'swamp', ...toMap(645, -448), ...toMap(627, -447), 22), L('greattree', 'The Whispering Tree', 'swamp', 905, 212, 893, 219, 42), L('drowned', 'Drowned Ruins', 'swamp', 888, 322, 880, 327, 28),
-  L('pyramid', 'The Great Pyramid', 'jungle', 945, 415, 945, 441, 60), L('junglegate', 'Jungle Gate', 'jungle', 772, 520, 776, 510, 22), L('dome', 'Temple of Leaves', 'jungle', 790, 456, 790, 446, 24), L('columns', 'Whispering Columns', 'jungle', 922, 508, 915, 500, 24), L('gatetemple', 'Serpent Temple', 'jungle', 968, 494, 966, 482, 24),
-  L('beach', 'Castaway Beach', 'reef', 742, 612, 742, 607, 26), L('wreck', 'Wreck of the Salty Mite', 'reef', 852, 628, 842, 574, 38), L('grotto', 'Sunken Grotto', 'reef', 945, 645, 972, 578, 46),
+  L('pyramid', 'The Great Pyramid', 'jungle', 945, 415, 945, 441, 60), L('choir', 'The Singing Pyramid', 'jungle', ...toMap(735, -37.5), ...toMap(727, -37.5), 14), L('junglegate', 'Jungle Gate', 'jungle', 772, 520, 776, 510, 22), L('dome', 'Temple of Leaves', 'jungle', 790, 456, 790, 446, 24), L('columns', 'Whispering Columns', 'jungle', 922, 508, 915, 500, 24), L('gatetemple', 'Serpent Temple', 'jungle', 968, 494, 966, 482, 24),
+  L('beach', 'Castaway Beach', 'reef', 742, 612, 742, 607, 26), L('wreck', 'Wreck of the Salty Mite', 'reef', 852, 628, 842, 574, 38), L('palace', 'The Drowned Palace', 'reef', ...toMap(840, 352), ...toMap(820, 352), 18), L('grotto', 'Sunken Grotto', 'reef', 945, 645, 972, 578, 46),
   L('islew', 'Westwind Islet', 'sea', 155, 160, 155, 168, 60), L('islee', 'Eastwind Islet', 'sea', 975, 140, 975, 148, 60),
 ];
 for (const t of TUNNELS) if (t.room) { const [x, , z] = t.line[0], q = t.room; LANDMARKS.push({ id: t.id, name: t.name, region: t.region, px: t.px, py: t.py, x: q.x, z: q.z, sx: x + t.out[0] * 5, sz: z + t.out[1] * 5, r: q.R, secret: 1 }); }

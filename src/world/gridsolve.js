@@ -4,7 +4,7 @@ export const DX = [0, 1, 0, -1], DZ = [-1, 0, 1, 0];
 // every cell that can be walked to from s.p
 export function flood(M, R, s) {
   const seen = new Uint8Array(R.w * R.d), q = [s.p]; seen[s.p] = 1; const V = M.view(R, s);
-  for (let i = 0; i < q.length; i++) { const x = q[i] % R.w, z = q[i] / R.w | 0; for (let d = 0; d < 4; d++) { const a = x + DX[d], b = z + DZ[d]; if (a < 0 || b < 0 || a >= R.w || b >= R.d) continue; const c = b * R.w + a; if (!seen[c] && M.walk(R, s, c, V)) { seen[c] = 1; q.push(c); } } }
+  for (let i = 0; i < q.length; i++) { const x = q[i] % R.w, z = q[i] / R.w | 0; for (let d = 0; d < 4; d++) { const a = x + DX[d], b = z + DZ[d]; if (a < 0 || b < 0 || a >= R.w || b >= R.d) continue; const c = b * R.w + a; if (!seen[c] && M.walk(R, s, c, V, q[i])) { seen[c] = 1; q.push(c); } } }
   return q;
 }
 export function moves(M, R, s, F = flood(M, R, s)) { // [{ a: what, from: where to stand, d: facing, s: what comes of it }]
