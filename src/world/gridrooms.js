@@ -1,12 +1,13 @@
 // A dungeon of eight rooms made of squares, live: walk up to something and use it, one thing at a time.
 // Every move can be taken back and every room started again. The rules are in ice.js, potions.js, songs.js and tides.js,
-// the walls in sites/griddungeon.js, and what makes each dungeon itself in frozen.js, cellar.js, choir.js and palace.js.
+// the walls in sites/griddungeon.js, and what makes each dungeon itself in frozen.js, cellar.js, choir.js, palace.js and quarry.js.
 import * as THREE from 'three';
 import { Kit } from './kit.js';
 import { meshFrom } from '../player/mitey.js';
 import { gridLocal, gridWorld, gridU, gridV } from './layout.js';
 import { spot, place, gateAt, turned, pads } from './gridplan.js';
 import { flood, DX, DZ } from './gridsolve.js';
+import { keepsake } from './keepsakes.js';
 import { damp, clamp } from '../core/noise.js';
 import { save } from '../core/settings.js';
 export const HALF = 1.1, END = 8;
@@ -34,7 +35,7 @@ export class GridRooms {
     this.built = true; this.gates = [...this.R.map((r, n) => { const [u, v] = gateAt(this.G, n, r); return { u, v, side: true, n }; }), { u: gridU(this.G, -2), v: gridV(this.G, 8), side: false, n: END }].map(g => { g.m = this.mk(k => this.gate(k, g.n)); g.m.position.set(g.u, 0, g.v); if (g.side) g.m.rotation.y = Math.PI / 2; this.g.add(g.m); return g; });
     this.mark = this.mk(k => { k.mat('paint', 0xffe08a); for (const a of [0, 1, 2, 3]) { k.push(0, 0, 0, a * Math.PI / 2); k.box(0, 0, 1.06, 2.2, .06, .09, { bev: 0, glow: 1 }); k.pop(); } }, 0); this.g.add(this.mark); this.arrow = this.mk(k => k.mat('paint', 0xffe08a).prism([[-.34, 0], [.34, 0], [0, .5]], .06, { rx: Math.PI / 2, glow: 1 }), 0); this.g.add(this.arrow);
     this.spark = new THREE.Mesh(new THREE.IcosahedronGeometry(.24, 1), new THREE.MeshBasicMaterial({ color: 0xfff2b0, transparent: true, opacity: .85, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false })); this.g.add(this.spark); this.dark = new THREE.Mesh(new THREE.PlaneGeometry(260, 260).rotateX(-Math.PI / 2), new THREE.MeshBasicMaterial({ color: this.shade, fog: false })); this.dark.visible = false; this.g.add(this.dark);
-    this.prize = this.mk(k => { k.mat('cloth', 0xf0dca8).grid((u, v) => [(u - .5) * .74 + Math.sin(v * 9) * .02, (v - .5) * .56 + Math.sin(u * 11) * .02, Math.sin(u * 5) * .04], 8, 6, { double: true }); k.mat('paint', 0x5a3f28); for (let i = 0; i < 6; i++) k.box(-.25 + i * .1, -.02 + (i % 2) * .05, .035, .07, .03, .02, { rz: .5 - i % 2 }); k.color(0xb3283a).box(.24, .14, .035, .16, .04, .02, { rz: .8 }).box(.24, .14, .035, .16, .04, .02, { rz: -.8 }); }, .2); this.g.add(this.prize); this.dress();
+    this.prize = this.mk(k => { k.mat('cloth', 0xf0dca8).grid((u, v) => [(u - .5) * .74 + Math.sin(v * 9) * .02, (v - .5) * .56 + Math.sin(u * 11) * .02, Math.sin(u * 5) * .04], 8, 6, { double: true }); k.mat('paint', 0x5a3f28); for (let i = 0; i < 6; i++) k.box(-.25 + i * .1, -.02 + (i % 2) * .05, .035, .07, .03, .02, { rz: .5 - i % 2 }); k.color(0xb3283a).box(.24, .14, .035, .16, .04, .02, { rz: .8 }).box(.24, .14, .035, .16, .04, .02, { rz: -.8 }); if (this.key !== 'quarry') k.push(0, -.42, .06, 0, 0, 0, .62), keepsake(k, this.key), k.pop(); }, .2); this.g.add(this.prize); this.dress();
   }
   // everything in room n that can move, made when it is first needed
   open(n) { if (this.rooms[n]) return this.rooms[n]; const o = this.rooms[n] = { g: new THREE.Group(), things: new Map(), slabs: new Map(), extra: {} }; this.g.add(o.g); for (const [x, z] of [...pads(this.R[n], '~'), ...pads(this.R[n], 'P')]) { const m = this.mk(k => this.slab(k)), [u, v] = spot(this.G, n, x, z); m.position.set(u, 0, v); m.visible = false; o.g.add(m); o.slabs.set(z * 9 + x, m); } this.fit?.(n, o); this.lay(n); return o; }

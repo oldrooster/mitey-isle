@@ -1,74 +1,81 @@
 {
-  "_about": "One prompt per area, made with Lyria 3.5 (three minutes at most) and a screenshot of the place. _drift is added to each: tunes with a lead melody, and tracks with a pattern ticking through them, were distracting. Lyria 4 still works if a prompt has no model; the older prompts are in the git history.",
-  "cove": {
-    "bpm": 64,
-    "model": "lyria-3.5",
-    "image": "places/cove.jpg",
-    "rules": "drift",
-    "p": "Match the mood of the picture: a sleepy, sunny storybook harbour with still turquoise water. Warm ambient drift, 64 BPM, 4/4, C major with gentle major seventh chords. A mellow felt-soft electric piano touching one quiet chord every two bars, over a slow-breathing warm pad and a soft round bass."
-  },
-  "plains": {
-    "bpm": 66,
-    "model": "lyria-3.5",
-    "image": "places/plains.jpg",
-    "rules": "drift",
-    "p": "Match the mood of the picture: wide green meadows and an old stone maze on a mild sunny morning. Warm ambient drift, 66 BPM, 4/4, G major. A softly bowed low cello holding one long quiet note per chord, a mellow low harp touching one gentle chord every two bars, over a slow-breathing warm pad."
-  },
-  "peaks": {
-    "bpm": 60,
-    "model": "lyria-3.5",
-    "image": "places/peaks.jpg",
-    "rules": "drift",
-    "p": "Match the mood of the picture: high snowy mountains, clean cold air and a very long view. Hushed, wide-open ambient drift, 60 BPM, 4/4, D major. A soft felt piano touching one quiet low chord every two bars, over a slow airy string pad and a deep soft bass note."
-  },
-  "canyon": {
-    "bpm": 64,
-    "model": "lyria-3.5",
-    "image": "places/canyon.jpg",
-    "rules": "drift",
-    "p": "Match the mood of the picture: a great red rock canyon, warm and still in the afternoon. Dusty, warm ambient drift, 64 BPM, 4/4, A major with open fifths. A mellow baritone guitar letting one soft low chord ring every two bars, over a slow warm organ-like pad and a round soft bass."
-  },
-  "swamp": {
-    "bpm": 60,
-    "model": "lyria-3.5",
-    "image": "places/swamp.jpg",
-    "rules": "drift",
-    "p": "Match the mood of the picture: a misty green lantern-lit swamp with a friendly witch, cosy and never scary. Cosy, mysterious ambient drift, 60 BPM, 4/4, E minor leaning to G major. A mellow low bass clarinet holding long quiet notes and a soft muted electric piano touching one chord every two bars, over a slow warm hazy pad."
-  },
-  "jungle": {
-    "bpm": 66,
-    "model": "lyria-3.5",
-    "image": "places/jungle.jpg",
-    "rules": "drift",
-    "p": "Match the mood of the picture: a deep green jungle with shafts of sunlight and an ancient stepped pyramid. Lush, warm ambient drift, 66 BPM, 4/4, F major. A soft low wooden marimba rolled so gently it sounds like one held chord every two bars, over a slow breathing warm pad with a breath of low flute in it, and a round soft bass."
-  },
-  "dunes": {
-    "bpm": 62,
-    "model": "lyria-3.5",
-    "image": "places/dunes.jpg",
-    "rules": "drift",
-    "p": "Match the mood of the picture: golden desert dunes and a quiet oasis with silk tents. Dreamy, golden ambient drift, 62 BPM, 4/4, D minor with a warm hopeful colour. A soft low oud-like plucked string letting one quiet chord ring every two bars, over a slow breathing warm pad and a deep soft bass drone."
-  },
-  "reef": {
-    "bpm": 60,
-    "model": "lyria-3.5",
-    "image": "places/reef.jpg",
-    "rules": "drift",
-    "p": "Match the mood of the picture: a clear shallow sea over a coral reef, floating and weightless. Weightless, floating ambient drift, 60 BPM, 4/4, B flat major seventh chords. A soft mellow vibraphone with its motor off touching one quiet low chord every two bars, over a slow rolling warm pad and a deep soft bass."
-  },
-  "temple": {
-    "bpm": 60,
-    "model": "lyria-3.5",
-    "image": "places/temple.jpg",
-    "rules": "drift",
-    "p": "Match the mood of the picture: the quiet golden rooms of an ancient sun temple lit by beams of light. Still, glowing ambient drift to think by, 60 BPM, 4/4, E minor pentatonic with a hopeful lift. A soft low santur-like chord left to ring every two bars, over a slow warm glowing pad and a deep quiet drone."
-  },
-  "mine": {
-    "bpm": 62,
-    "model": "lyria-3.5",
-    "image": "places/mine.jpg",
-    "rules": "drift",
-    "p": "Match the mood of the picture: a warm lantern-lit old mine with a little railway, snug and curious. Snug, curious ambient drift to think by, 62 BPM, 4/4, G minor warming to B flat major. A muted upright piano touching one soft low chord every two bars, over a slow warm harmonium pad and a round soft double bass note."
-  },
-  "_drift": "This is very quiet background music for a children's exploration game, meant to be barely noticed, like a warm breeze. Extremely sparse and slow, with lots of space between soft notes over one unbroken warm pad. No melody, no riff, no hook, no solos, no drums, no percussion, no bright or plucky high notes. Everything is mellow, rounded, low in pitch and softly played, and the loudness never changes. Exactly three minutes long. The first bar already sounds just like every other bar: all the instruments are there from the first second, and the pad never stops, so there is never a gap. The same calm eight-bar chord cycle continues unchanged from the first second to the last at one steady tempo in one key: no intro, no build, no climax, no ending, no fade. Instrumental only, no vocals, no sound effects."
+ "_about": "One prompt per area, made with Lyria 3.5 (three minutes at most) and a screenshot of the place. _drift is added to each: tunes with a lead melody, and tracks with a pattern ticking through them, were distracting. Lyria 4 still works if a prompt has no model; the older prompts are in the git history.",
+ "cove": {
+  "bpm": 64,
+  "model": "lyria-3.5",
+  "image": "places/cove.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: a sleepy, sunny storybook harbour with still turquoise water. Warm ambient drift, 64 BPM, 4/4, C major with gentle major seventh chords. A mellow felt-soft electric piano touching one quiet chord every two bars, over a slow-breathing warm pad and a soft round bass."
+ },
+ "plains": {
+  "bpm": 66,
+  "model": "lyria-3.5",
+  "image": "places/plains.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: wide green meadows and an old stone maze on a mild sunny morning. Warm ambient drift, 66 BPM, 4/4, G major. A softly bowed low cello holding one long quiet note per chord, a mellow low harp touching one gentle chord every two bars, over a slow-breathing warm pad."
+ },
+ "peaks": {
+  "bpm": 60,
+  "model": "lyria-3.5",
+  "image": "places/peaks.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: high snowy mountains, clean cold air and a very long view. Hushed, wide-open ambient drift, 60 BPM, 4/4, D major. A soft felt piano touching one quiet low chord every two bars, over a slow airy string pad and a deep soft bass note."
+ },
+ "canyon": {
+  "bpm": 64,
+  "model": "lyria-3.5",
+  "image": "places/canyon.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: a great red rock canyon, warm and still in the afternoon. Dusty, warm ambient drift, 64 BPM, 4/4, A major with open fifths. A mellow baritone guitar letting one soft low chord ring every two bars, over a slow warm organ-like pad and a round soft bass."
+ },
+ "swamp": {
+  "bpm": 60,
+  "model": "lyria-3.5",
+  "image": "places/swamp.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: a misty green lantern-lit swamp with a friendly witch, cosy and never scary. Cosy, mysterious ambient drift, 60 BPM, 4/4, E minor leaning to G major. A mellow low bass clarinet holding long quiet notes and a soft muted electric piano touching one chord every two bars, over a slow warm hazy pad."
+ },
+ "jungle": {
+  "bpm": 66,
+  "model": "lyria-3.5",
+  "image": "places/jungle.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: a deep green jungle with shafts of sunlight and an ancient stepped pyramid. Lush, warm ambient drift, 66 BPM, 4/4, F major. A soft low wooden marimba rolled so gently it sounds like one held chord every two bars, over a slow breathing warm pad with a breath of low flute in it, and a round soft bass."
+ },
+ "dunes": {
+  "bpm": 62,
+  "model": "lyria-3.5",
+  "image": "places/dunes.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: golden desert dunes and a quiet oasis with silk tents. Dreamy, golden ambient drift, 62 BPM, 4/4, D minor with a warm hopeful colour. A soft low oud-like plucked string letting one quiet chord ring every two bars, over a slow breathing warm pad and a deep soft bass drone."
+ },
+ "reef": {
+  "bpm": 60,
+  "model": "lyria-3.5",
+  "image": "places/reef.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: a clear shallow sea over a coral reef, floating and weightless. Weightless, floating ambient drift, 60 BPM, 4/4, B flat major seventh chords. A soft mellow vibraphone with its motor off touching one quiet low chord every two bars, over a slow rolling warm pad and a deep soft bass."
+ },
+ "temple": {
+  "bpm": 60,
+  "model": "lyria-3.5",
+  "image": "places/temple.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: the quiet golden rooms of an ancient sun temple lit by beams of light. Still, glowing ambient drift to think by, 60 BPM, 4/4, E minor pentatonic with a hopeful lift. A soft low santur-like chord left to ring every two bars, over a slow warm glowing pad and a deep quiet drone."
+ },
+ "mine": {
+  "bpm": 62,
+  "model": "lyria-3.5",
+  "image": "places/mine.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: a warm lantern-lit old mine with a little railway, snug and curious. Snug, curious ambient drift to think by, 62 BPM, 4/4, G minor warming to B flat major. A muted upright piano touching one soft low chord every two bars, over a slow warm harmonium pad and a round soft double bass note."
+ },
+ "_drift": "This is very quiet background music for a children's exploration game, meant to be barely noticed, like a warm breeze. Extremely sparse and slow, with lots of space between soft notes over one unbroken warm pad. No melody, no riff, no hook, no solos, no drums, no percussion, no bright or plucky high notes. Everything is mellow, rounded, low in pitch and softly played, and the loudness never changes. Exactly three minutes long. The first bar already sounds just like every other bar: all the instruments are there from the first second, and the pad never stops, so there is never a gap. The same calm eight-bar chord cycle continues unchanged from the first second to the last at one steady tempo in one key: no intro, no build, no climax, no ending, no fade. Instrumental only, no vocals, no sound effects.",
+ "quarry": {
+  "bpm": 62,
+  "model": "lyria-3.5",
+  "image": "places/quarry.jpg",
+  "rules": "drift",
+  "p": "Match the mood of the picture: a cosy, lamplit vault deep under a stone maze, full of old sea chests, globes and maps, where a clever old pirate kept his favourite things. Warm, thoughtful ambient drift, 62 BPM, 4/4, B flat major leaning to G minor. A soft low celeste touching one quiet chord every two bars, over a slow-breathing warm string pad and a deep round bass note."
+ }
 }

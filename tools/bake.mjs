@@ -150,6 +150,7 @@ for (const p of L.PATHS) {
 for (const s of L.SITES) if (s.pad && !s.ellipse) flat(s.x, s.z, s.pad * .8, s.h, s.pad * .35);
 // --- tunnels: cover the bore, open the mouths
 for (const t of L.TUNNELS) {
+  if (t.through) continue; // runs down inside a building
   if (t.sun) { box(t.box[0] - 10, t.box[1] - 10, t.box[2] + 10, t.box[3] + 10, (x, z, q) => { for (const [d, y] of L.sunCover(x, z)) if (d < 9) { const [, b] = L.sunLocal(x, z); H[q] = Math.max(H[q], lerp(y, H[q], b > -26 ? smooth(0, 3.5, d) : smooth(2, 9, d))); } }); continue; }
   if (t.grid) { const G = t.grid, [fx, fz] = L.gridWorld(G, 6.5, 0); // solid ground over every room, and a grassy mound over the cellar stairs
     if (G.mound) box(fx - 24, fz - 24, fx + 24, fz + 24, (x, z, q) => { const [u, v] = L.gridLocal(G, x, z), d = Math.hypot((u - 6.5) * .9, v); if (u > -1) H[q] = Math.max(H[q], lerp(G.y + 7.4, H[q], smooth(3, G.mound, d))); });

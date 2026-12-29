@@ -1,13 +1,14 @@
-// Proves the rooms of all four dungeons made of squares: ice, potions, water and song. It tries every move from
+// Proves the rooms of all five dungeons made of squares: ice, potions, water, song and the Quarry. It tries every move from
 // every position and checks that a room can be won, that there is exactly one shortest set of moves, that every other way
 // of winning still needs the same bridges and the same bottles, that the way out is shut at first, and that once a room is
 // solved there is a clear walk back through it. In the song rooms it tries every arrangement of the animals instead, and
-// exactly one of them may work.   node tools/gridcheck.mjs [ice|witch|tide|song] [room]
+// exactly one of them may work.   node tools/gridcheck.mjs [ice|witch|tide|song|quarry] [room]
 import { solve, DX, DZ } from '../src/world/gridsolve.js';
 import * as ice from '../src/world/ice.js';
 import * as potions from '../src/world/potions.js';
 import * as tides from '../src/world/tides.js';
 import * as songs from '../src/world/songs.js';
+import * as riddles from '../src/world/riddles.js';
 // one arrangement only, everything within reach whatever stands where, and the hint always points at the next thing to do until the door opens
 function songcheck(M, R, s, no) {
   const A = M.answers(R); if (A.length !== 1) no.push(A.length + ' arrangements work'); if (M.view(R, s).up) no.push('starts solved');
@@ -17,7 +18,7 @@ function songcheck(M, R, s, no) {
   if (!M.view(R, s).up) no.push('the hints do not get there'); return { len: n, states: A.tried };
 }
 let bad = 0; const [only, one] = process.argv.slice(2);
-for (let [name, M, solid] of [['ice', ice, '#F<>^v'], ['witch', potions, '#-+'], ['tide', tides, '#TUVWXY'], ['song', songs, null]]) {
+for (let [name, M, solid] of [['ice', ice, '#F<>^v'], ['witch', potions, '#-+'], ['tide', tides, '#TUVWXY'], ['song', songs, null], ['quarry', riddles, '#-+<>^v/\\STLO01234Kkj']]) {
   if (only && only !== name) continue; let last = null;
   M.ROOMS.forEach((R, n) => {
     if (one && +one !== n + 1) return; const s = M.init(R), no = [], song = name === 'song', a = song ? songcheck(M, R, s, no) : solve(M, R, s, { cap: 1e6, all: true });

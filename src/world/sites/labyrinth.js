@@ -1,4 +1,4 @@
-import { C, TAU, lantern, flag, obelisk, chest, vines } from './common.js';
+import { C, TAU, lantern, flag, chest, vines } from './common.js';
 import { rng } from '../../core/noise.js';
 const A = 236, B = 204; // outer wall radii (x, z)
 const pt = (t, r = 1) => [Math.sin(t) * A * r, Math.cos(t) * B * r];
@@ -25,6 +25,8 @@ function goldTower(k, x, z) { // tall tower with a golden armillary sphere
   k.mat('paint', C.gold).lathe(0, 18, 0, [[2.6, 0], [1.4, .6], [.8, 1.8], [1.4, 2.4]], 14, { gloss: 1 }).sphere(0, 23.4, 0, 2.3, { seg: 18, gloss: 1, glow: .1 }); for (const [rx, rz, r] of [[0, 0, 3.5], [1.2, .3, 3.6], [.4, 1.25, 3.7], [1.57, 0, 3.4]]) { const p = []; for (let i = 0; i <= 28; i++) { const a = i / 28 * TAU; p.push([Math.cos(a) * r, 0, Math.sin(a) * r]); } k.push(0, 23.4, 0, 0, rx, rz); k.tube(p, .17, 6, { gloss: 1, glow: .08 }); k.pop(); } k.light(0, 23.4, 0, 0xffd070, 3, 0); k.pop(); }
 function gate(k, x, z) { k.push(x, 0, z, Math.atan2(x, z)); for (const s of [-1, 1]) { k.mat('stone', C.stone).box(s * 7, -1, 0, 6, 15.5, 8, { taper: .95, ao: .25 }); for (const a of [-1, 1]) for (const b of [-1, 0, 1]) k.box(s * 7 + a * 2.2, 14.5, b * 2.9, 1.3, 1.2, 1.3); k.mat('paint', 0x3a3530).box(s * 7, 8, 4, .5, 1.8, .3, { detail: true }); lantern(k, s * 3.2, 5.6, 4.6, 0xffb45a, 1.8); k.mat('planks', C.woodD).box(s * 3.2, 5.55, 4.2, .14, .14, 1.1); k.mat('cloth', 0xb8353c).grid((u, v) => [s * 7 + (u - .5) * 2.2, 12.5 - v * 6 + (Math.abs(u - .5) * 1.4) * v, 4.05 + Math.sin(v * 5) * .08], 4, 6, { double: true, collide: false, sway: .1 }); k.mat('paint', C.gold).lathe(s * 7, 9.8, 4.15, [[.02, 0], [.6, .05]], 10, { rx: 1.57, detail: true, gloss: 1 }); }
   k.mat('stone', C.stone).arch(0, -1, 0, 8, 9, 6.4, 1.6); k.box(0, 9.4, 0, 9, 3.2, 6.6); for (const a of [-3, -1, 1, 3]) for (const b of [-1, 1]) k.box(a, 12.6, b * 2.8, 1.1, 1.1, .8); k.mat('paint', C.iron); for (let i = -3; i <= 3; i++) k.box(i * 1.1, 6.4 - Math.abs(i) * .25, 0, .16, 2.4, .16, { detail: true }).lathe(i * 1.1, 6 - Math.abs(i) * .25, 0, [[.01, 0], [.14, .4]], 4, { detail: true }); k.mat('paint', C.gold).sphere(0, 10.9, 3.4, .9, { s: [1, 1, .3], gloss: 1, collide: false }); k.mat('cobble', 0xb8ae9c).box(0, -.9, 0, 9, .95, 22); k.pop(); }
+// take away the triangles that lie flat at height y
+function lift(I, P, from, y) { let n = from; for (let i = from; i < I.n; i += 3) { const t = [I.a[i], I.a[i + 1], I.a[i + 2]]; if (t.every(v => Math.abs(P.a[v * 3 + 1] - y) < .01)) continue; for (const v of t) I.a[n++] = v; } I.n = n; }
 export const labyrinth = k => {
   // ---- outer curtain wall, 24 sides; gates at S, E, N, W
   const n = 24, gates = [0, 6, 12, 20], gold = [[-189, -150], [191, -137], [191, 82]].map(([x, z]) => (Math.round(Math.atan2(x / A, z / B) / TAU * n - .5) + n) % n);
@@ -39,13 +41,15 @@ export const labyrinth = k => {
   const R = rng(5); for (let i = 0; i < 26; i++) { const ring = Math.floor(R() * 8), r = .40 + .53 * (ring + .5) / 8, t = R() * TAU, p = pt(t, r); k.push(p[0], 0, p[1], t); const c = i % 4; if (c === 0) { k.mat('stone', C.stone).lathe(0, -.2, 0, [[.7, 0], [.5, .4], [.4, 1.3], [.75, 1.6], [.8, 1.9]], 10); k.mat('leaves', 0x4a8a34).leafy(0, 2.2, 0, .75, 26, { leaf: .3, top: 0xf08ab0 }); } else if (c === 1) { k.mat('stone', C.stone).box(0, 0, 0, 1.1, 1.2, 1.1); k.mat('paint', C.gold).sphere(0, 1.75, 0, .55, { gloss: 1 }); } else if (c === 2) { k.mat('stone', C.stone).box(-.9, 0, 0, .3, .5, .6).box(.9, 0, 0, .3, .5, .6).box(0, .5, 0, 2.4, .18, .75); } else { k.mat('stone', C.stoneD).box(0, -.2, 0, .5, 2.6, .5); lantern(k, 0, 3, 0, 0xffb45a, 1.5); } k.pop(); }
   // ---- citadel: three square terraces around the monolith
   k.mat('cobble', 0xc2b7a2).lathe(0, -1, 0, [[76, 0], [76, 1.06]], 40, { shade: (x, y, z) => 1 }); 
-  const terr = [[46, 0, 5], [31, 5, 5], [17, 10, 4]];
-  for (const [w, y, h] of terr) {
-    k.mat('stone', C.stone).box(0, y - 1, 0, w * 2, h + 1, w * 2, { taper: .985, ao: .3, bev: .15 }); k.mat(w > 40 ? 'grass' : 'cobble', w > 40 ? 0x7fae4a : 0xc9bea8).box(0, y + h, 0, w * 1.92, .08, w * 1.92, { bev: 0 });
+  const terr = [[46, 0, 5, 30], [31, 5, 5, 16], [17, 10, 4, 5.2]];
+  for (const [w, y, h, back] of terr) {
+    const n = k.I.n, m = k.cI.n; k.mat('stone', C.stone).box(0, y - 1, 0, w * 2, h + 1, w * 2, { taper: .985, ao: .3, bev: .15 }); lift(k.I, k.P, n, y + h); lift(k.cI, k.cP, m, y + h); // no lid: the stairs to the Quarry go down through the middle, under the Captain
+    k.mat(w > 40 ? 'grass' : 'cobble', w > 40 ? 0x7fae4a : 0xc9bea8); const q = w * .985, a = 2.75, f = 2.3; for (const [x0, x1, z0, z1] of [[-q, -a, -q, q], [a, q, -q, q], [-a, a, f, q], [-a, a, -q, -back]]) k.box((x0 + x1) / 2, y + h - .1, (z0 + z1) / 2, x1 - x0, .18, z1 - z0, { bev: 0 });
     for (let s = 0; s < 4; s++) { k.push(0, y + h, 0, s * Math.PI / 2); const gap = s % 2 ? 0 : 4.6; for (const q of [-1, 1]) { const len = w - 1.4 - gap; k.mat('stone', C.stone).box(q * (gap + len / 2), 0, w - 1.3, len, 1, .7); const c = Math.floor(len / 2.2); for (let i = 0; i < c; i++) k.box(q * (gap + (i + .5) * len / c), 1, w - 1.3, 1.1, .8, .7, { detail: true }); } k.pop(); }
     for (const a of [-1, 1]) for (const b of [-1, 1]) { k.push(a * (w - 1.5), y - .5, b * (w - 1.5)); k.mat('stone', C.stone).lathe(0, 0, 0, [[2.9, 0], [2.7, h + 2.5], [3.1, h + 3.3], [3.1, h + 4.3]], 8, { flat: true }); k.mat('roof', w > 40 ? 0x46708c : 0xb08a3a).lathe(0, h + 4.2, 0, [[3.6, 0], [1.8, 2.4], [.1, 5]], 8, { flat: true }); k.mat('paint', C.gold).sphere(0, h + 9.4, 0, .35, { gloss: 1, detail: true }); k.pop(); }
     for (const s of [0, Math.PI]) { k.push(0, y, 0, s); const nst = Math.round(h / .33); k.stairs(0, 0, w + nst * .5 - .05, 8, nst, h / nst, .5, { ry: Math.PI, layer: 'stone', color: 0xc9c0ae }); for (const q of [-1, 1]) { k.mat('stone', C.stoneD).box(q * 4.5, -.5, w + 1.2, 1, h + 1.4, 3); k.mat('paint', C.gold).lathe(q * 4.5, h + .9, w + 1.2, [[.3, 0], [.6, .4], [.45, .5]], 8, { gloss: .8 }); lantern(k, q * 4.5, h + 2, w + 1.2, 0xffa040, 1.6); } k.pop(); }
   }
   for (const [x, z] of [[-38, -12], [-38, 12], [38, -12], [38, 12], [-12, -38], [12, -38], [-14, 38], [14, 38]]) { k.push(x, 5, z); k.mat('leaves', 0x3f7a38).lathe(0, 0, 0, [[1.1, 0], [1.4, .9], [.9, 3], [.1, 5]], 9, { top: 0x7fb548, tag: 1 }); k.pop(); }
-  obelisk(k, 0, 14, 0, 27, 5.4, 0x8fa3ad, { cap: C.gold, glyph: 0x7fe8f5, glow: .9 }); k.light(0, 24, 0, 0x8feaff, 4, 0); k.light(0, 17, 6, 0x8feaff, 3, 0); chest(k, 0, 14.1, 9, 0); chest(k, 9, 14.1, 0, 1.57);
+  // the obelisk and the ring of six hollows are in ../captain.js, because they move
+  k.light(0, 24, 0, 0x8feaff, 4, 0); k.light(0, 17, 6, 0x8feaff, 3, 0); chest(k, -4.6, 14.1, -13.4, 0); chest(k, 4.6, 14.1, -13.4, 0);
 };

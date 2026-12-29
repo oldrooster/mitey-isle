@@ -5,23 +5,14 @@ import * as TIDES from './tides.js';
 import { GRIDS, gridU, gridV } from './layout.js';
 import { spot, place, turned } from './gridplan.js';
 import { DX, DZ } from './gridsolve.js';
+import { sign, POOL } from './figures.js';
 import { C, TAU } from './sites/common.js';
 import { damp, clamp } from '../core/noise.js';
 import { save } from '../core/settings.js';
 const G = GRIDS.find(g => g.id === 'palace'), { level, high, SEA } = TIDES;
 export const STEP = 1.1; // one measure of water, and one step of the terraces, in metres
-export const POOL = [0x25c4e6, 0xff5fa4, 0xffb92e, 0x2456c8]; // star, pearl, fin and the open sea
 const CU = (gridU(G, -8.5) + gridU(G, -1.5)) / 2, CV = (gridV(G, 8.5) + gridV(G, 16.5)) / 2;
-// the sign for each pool, drawn flat and facing up
-export function sign(k, i, s = 1, y = 0, glow = .7) {
-  k.push(0, y, 0, 0, -Math.PI / 2, 0, s); const o = { glow, collide: false };
-  if (i === 0) { k.mat('paint', 0xf2feff); for (let j = 0; j < 5; j++) k.push(0, 0, 0, 0, 0, j / 5 * TAU).prism([[-.19, .12], [.19, .12], [0, .62]], .04, o).pop(); k.cyl(0, 0, -.02, .25, .25, .04, 10, { ...o, rx: Math.PI / 2 }); }
-  else if (i === 1) k.mat('paint', 0xfff2f8).lathe(0, 0, 0, [[.28, -.02], [.54, -.02], [.54, .02], [.28, .02]], 22, { ...o, rx: Math.PI / 2, open: true, hard: true }).sphere(0, 0, 0, .13, { ...o, seg: 8, s: [1, 1, .3] });
-  else if (i === 2) k.mat('paint', 0xfffae0).prism([[-.52, -.36], [.52, -.36], [.18, .56]], .04, o);
-  else { k.mat('paint', 0xe4f0ff); for (const h of [-.26, .02, .3]) for (let j = 0; j < 4; j++) k.beam([-.56 + j * .28, h + (j % 2) * .12, 0], [-.28 + j * .28, h + ((j + 1) % 2) * .12, 0], .09, .04, { ...o, bev: 0 }); }
-  k.pop();
-}
-const water = i => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(POOL[i]) }, t: { value: 0 }, a: { value: 1 } },
+export const water = i => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, side: THREE.DoubleSide, uniforms: { c: { value: new THREE.Color(POOL[i]) }, t: { value: 0 }, a: { value: 1 } },
   vertexShader: 'attribute float k; varying vec3 w; varying float s, h; void main() { s = k; h = position.y; vec4 q = modelMatrix * vec4( position, 1. ); w = q.xyz; if ( k < .5 ) q.y += sin( w.x * 1.7 + w.z * 1.3 ) * .012; gl_Position = projectionMatrix * viewMatrix * q; }',
   fragmentShader: 'uniform vec3 c; uniform float t, a; varying vec3 w; varying float s, h; void main() { vec2 p = w.xz * 1.5; float r = sin( p.x + t + sin( p.y * 1.3 - t * .7 ) * 1.4 ) * sin( p.y * 1.1 - t * .8 + sin( p.x * .9 + t * .5 ) * 1.6 ); float l = smoothstep( .72, .96, abs( r ) ); vec3 q = s < .5 ? mix( c, vec3( 1. ), l * .55 + .06 ) : mix( c * .8, vec3( 1. ), smoothstep( .93, 1., h ) * .75 + .08 ); gl_FragColor = vec4( q, ( s < .5 ? .62 + l * .2 : .36 + smoothstep( .9, 1., h ) * .4 ) * a ); #include <colorspace_fragment>\n }'.replace(' #include', '\n#include') });
 // three glass jugs to finish: how much each one holds, what is in them at first, and what the serpent likes

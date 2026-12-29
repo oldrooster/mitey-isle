@@ -188,7 +188,8 @@ export const GRIDS = [
   grid('frozen', 102, -502, 117.3, 120 * Math.PI / 180, { HV: 8.4 }),
   grid('cellar', 636, -448, 1.5, 0, { drop: 11, mound: 13, dolls: [[0, 19, 4, 4], [7, 19, 4, 4]] }),
   grid('choir', 745, -37.5, 15, 0, { drop: 11, HV: 8, notch: 4 }), // the way in is cut into the west face of the Great Pyramid
-  grid('palace', 832, 352, 3, 0, { drop: 18, run: 27, hall: 33.4, H: 6.6, HV: 7.6, mound: 13 }) // under the sea off the beach by the grotto
+  grid('palace', 832, 352, 3, 0, { drop: 18, run: 27, hall: 33.4, H: 6.6, HV: 7.6, mound: 13 }), // under the sea off the beach by the grotto
+  grid('quarry', W(577, 425)[0], W(577, 425)[1] + 5, 28.08, Math.PI / 2, { drop: 24, run: 36, hall: 43, HV: 8 }) // down through the citadel, under the maze. Shut until the Captain opens his mouth: see captain.js
 ];
 export const gridLocal = (G, x, z) => { const c = Math.cos(G.rot), n = Math.sin(G.rot), a = x - G.x, b = z - G.z; return [a * c - b * n, a * n + b * c]; };
 export const gridWorld = (G, u, v) => { const c = Math.cos(G.rot), n = Math.sin(G.rot); return [G.x + u * c + v * n, G.z - u * n + v * c]; };
@@ -196,14 +197,14 @@ export const gridU = (G, X) => G.hall + G.c * (X + 1), gridV = (G, Z) => G.c * (
 export const gridFloor = (G, u) => -G.drop * Math.max(0, Math.min(1, (u - 3) / G.run)); // the front hall may run downhill
 const gridRects = G => { const U = X => gridU(G, X), V = Z => gridV(G, Z), y = -G.drop; return [[U(-1.5), U(41.5), V(-.5), V(16.5), y, G.H], [U(-8.5), U(-1.5), V(8.5), V(16.5), y, G.HV], [U(-2.5), U(-1.5), V(3.7), V(8.6), y, 3.4], ...G.dolls.map(q => [U(q[0] - .5), U(q[0] + q[2] - .5), V(q[1] - .5), V(q[1] + q[3] - .5), y, G.H])]; };
 for (const G of GRIDS) { G.rects = gridRects(G); const at = (u, v) => { const [x, z] = gridWorld(G, u, v); return [x, G.y + gridFloor(G, u), z]; }, u1 = gridU(G, 43), v0 = gridV(G, -2), v1 = Math.max(gridV(G, 18), ...G.rects.map(r => r[3] + 3)), P = [at(-4, v0), at(u1, v0), at(u1, v1), at(-4, v1)];
-  TUNNELS.push({ id: G.id, style: 'grid', grid: G, r: 2.3, h: 3.6, line: [at(0, 0), at(G.hall, 0), at(gridU(G, 20), gridV(G, 8))], portals: [{ p: at(0, 0), out: [-Math.cos(G.rot), Math.sin(G.rot)] }], box: [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[2])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[2]))] }); }
+  TUNNELS.push({ id: G.id, style: 'grid', grid: G, shut: G.id === 'quarry', through: G.id === 'quarry' ? 'labyrinth' : '', r: 2.3, h: 3.6, line: [at(0, 0), at(G.hall, 0), at(gridU(G, 20), gridV(G, 8))], portals: [{ p: at(0, 0), out: [-Math.cos(G.rot), Math.sin(G.rot)] }], box: [Math.min(...P.map(p => p[0])), Math.min(...P.map(p => p[2])), Math.max(...P.map(p => p[0])), Math.max(...P.map(p => p[2]))] }); }
 function gridAt(t, x, z, pad) {
   const G = t.grid, [u, v] = gridLocal(G, x, z), q = Math.min(pad, .5); for (const [a, b, c, d, y, h] of G.rects) if (u > a - q && u < b + q && v > c - q && v < d + q) return { t, d: 0, y: G.y + y, h, room: { grid: G } };
-  return u > -2.4 && u < G.hall + .1 && Math.abs(v) < 1.75 + q ? { t, d: 0, y: G.y + gridFloor(G, u), h: 3.6 } : null;
+  return u > (t.through ? -.4 : -2.4) && u < G.hall + .1 && Math.abs(v) < 1.75 + q ? { t, d: 0, y: G.y + gridFloor(G, u), h: 3.6 } : null;
 }
 export function tunnelAt(x, z, pad = 0) { // → {t, d, y, h} nearest tunnel floor and headroom, or null
   for (const t of TUNNELS) {
-    const b = t.box; if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue; if (t.sun || t.rail || t.grid) { const q = (t.sun ? sunAt : t.rail ? mineAt : gridAt)(t, x, z, pad); if (q) return q; continue; }
+    if (t.shut) continue; const b = t.box; if (x < b[0] || z < b[1] || x > b[2] || z > b[3]) continue; if (t.sun || t.rail || t.grid) { const q = (t.sun ? sunAt : t.rail ? mineAt : gridAt)(t, x, z, pad); if (q) return q; continue; }
     if (t.room) { const q = t.room, d = Math.hypot(x - q.x, z - q.z); if (d < q.R + pad) return { t, d, y: q.y, h: q.H, room: q }; }
     let best = 1e9, y = 0;
     for (let i = 0; i < t.line.length - 1; i++) {
@@ -214,10 +215,12 @@ export function tunnelAt(x, z, pad = 0) { // → {t, d, y, h} nearest tunnel flo
   }
   return null;
 }
+const [QX, QZ] = W(577, 425);
 // true where terrain triangles must be removed so that a tunnel mouth is open
 export function isHole(x, z) {
   if (Math.abs(x - SUN.x) < 40 && Math.abs(z - SUN.z) < 40) { const [a, b] = sunLocal(x, z); if (Math.abs(a) < 2.3 && b < -13 && b > -21.2) return true; }
-  for (const t of TUNNELS) if (!t.sun) for (const { p, out } of t.portals) {
+  if (Math.abs(x - QX) < 3.4 && z < QZ - 15 && z > QZ - 32) return true; // under the citadel, where the stairs to the Quarry pass
+  for (const t of TUNNELS) if (!t.sun && !t.through) for (const { p, out } of t.portals) {
     const dx = x - p[0], dz = z - p[2], a = dx * out[0] + dz * out[1], s = Math.abs(dx * out[1] - dz * out[0]);
     if (t.rail || t.grid ? a > -4 && a < 1.5 && s < t.r - .1 : t.room ? a > -4.5 && a < 1.5 && s < t.r + .9 : a > -7 && a < 1.5 && s < t.r - 0.1) return true;
   }
@@ -293,7 +296,7 @@ export const SITES = [
   // islets
   S('islet', 155, 160, { r: 30 }), S('islet', 975, 140, { r: 30, hut: 1 }),
 ];
-for (const t of TUNNELS) { const m = t.line[t.line.length >> 1]; SITES.push({ id: 'tunnel_' + t.id, type: 'tunnel', x: m[0], z: m[2], rot: 0, r: Math.max(t.box[2] - t.box[0], t.box[3] - t.box[1]) / 2, tunnel: t.id }); }
+for (const t of TUNNELS) { const m = t.line[t.line.length >> 1]; SITES.push({ id: 'tunnel_' + t.id, type: 'tunnel', way: t, x: m[0], z: m[2], rot: 0, r: Math.max(t.box[2] - t.box[0], t.box[3] - t.box[1]) / 2, tunnel: t.id }); }
 SITES.push({ id: 'trestle', type: 'trestle', x: -604, z: -484, y: 0, rot: 0, r: 82 });
 
 export const BOARDWALK = [[757, 325], [800, 312], [845, 312], [798, 287], [822, 270], [800, 246], [842, 238], [868, 252]].map(p => W(p[0], p[1]));
