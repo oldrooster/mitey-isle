@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { GridRooms, END } from './gridrooms.js';
 import * as RIDDLES from './riddles.js';
-import { Cellar, mousehole } from './cellar.js';
+import { Cellar, mousehole, tallThing } from './cellar.js';
 import { Choir } from './choir.js';
 import { water } from './palace.js';
 import { cartKit } from './minecarts.js';
@@ -34,7 +34,7 @@ export class Quarry extends GridRooms {
   shape(n, x, z) { if (x < 0 || z < 0 || x > 8 || z > 7) return 0; if (n === this.n) return base.shape.call(this, n, x, z); return SOLID.includes(this.R[n].g[z * 9 + x]) ? 1 : 0; }
   top(n, c) { const q = this.R[n].g[c]; if (q === '#') return 2.75; if ('-+'.includes(q)) return 3.4; if ('Kkj'.includes(q)) return 2.9; if (SOLID.includes(q)) return 2.4; if (n !== this.n) return 0; const v = this.V[c]; return v === 4 || v === 5 ? 2.3 : v === 6 ? 2.1 : v === 7 ? 2.7 : 0; }
   // --- models
-  thing(k, q) { if (q < 2) return Cellar.prototype.thing.call(this, k, q); k.mat('paint', 0x9fe0ff).box(0, .02, 0, 1.86, 2.06, 1.86, { bev: .16, gloss: 1, glow: .3 }); k.color(0xeafaff); for (const [x, y, z, r] of [[.5, 1.4, .94, .5], [-.4, .7, .94, .3], [.94, .9, .3, .4], [-.94, 1.3, -.3, .45], [.2, 1.1, -.94, .5]]) k.box(x, y - r / 2, z, Math.abs(x) > .9 ? .02 : r * .3, r, Math.abs(z) > .9 ? .02 : r * .3, { bev: 0, glow: .6, rz: Math.abs(z) > .9 ? .5 : 0, rx: Math.abs(x) > .9 ? .5 : 0 }); k.box(0, 2.07, 0, 1.4, .02, 1.4, { bev: 0, glow: .5 }); }
+  thing(k, q) { if (q < 2) return tallThing(k, q); k.mat('paint', 0x9fe0ff).box(0, .02, 0, 1.86, 2.06, 1.86, { bev: .16, gloss: 1, glow: .3 }); k.color(0xeafaff); for (const [x, y, z, r] of [[.5, 1.4, .94, .5], [-.4, .7, .94, .3], [.94, .9, .3, .4], [-.94, 1.3, -.3, .45], [.2, 1.1, -.94, .5]]) k.box(x, y - r / 2, z, Math.abs(x) > .9 ? .02 : r * .3, r, Math.abs(z) > .9 ? .02 : r * .3, { bev: 0, glow: .6, rz: Math.abs(z) > .9 ? .5 : 0, rx: Math.abs(x) > .9 ? .5 : 0 }); k.box(0, 2.07, 0, 1.4, .02, 1.4, { bev: 0, glow: .5 }); }
   slab(k) { k.mat('planks', 0xa8703e).cyl(0, 0, 0, .56, .52, .16, 14); k.mat('paint', C.gold).lathe(0, .05, 0, [[.56, 0], [.6, .05], [.56, .1]], 14, { open: true, gloss: 1 }); } // a bung in the spout
   gate(k, n) { for (let i = 0; i < 6; i++) k.mat('planks', i % 2 ? 0x8a5432 : 0x7a4a2c).box(-.92 + i * .368, .04, 0, .36, 3.04, .22, { vert: true }); k.mat('paint', C.gold).box(0, .4, 0, 2.2, .16, .3, { gloss: .8 }).box(0, 2.62, 0, 2.2, .16, .3, { gloss: .8 }); for (const f of [-1, 1]) { k.push(0, 1.5, f * .15, f < 0 ? Math.PI : 0); if (n === END) k.mat('paint', C.gold).cyl(0, 0, 0, .74, .74, .05, 20, { rx: Math.PI / 2, gloss: 1 }); k.mat('paint', n === END ? 0xb3283a : 0xffd86a); const p = []; for (let i = 0; i <= 9; i++) { const a = -2.6 + i / 9 * 4.1; p.push([Math.sin(a) * .3, .28 + Math.cos(a) * .3, .06]); } k.tube([...p, [.04, -.08, .06], [0, -.26, .06]], .08, 6, { glow: .5 }).sphere(0, -.5, .06, .1, { seg: 7, glow: .5 }); k.pop(); } }
   swing(g, k) { g.m.position.y = k * 3.02; g.m.visible = k < .985; }
