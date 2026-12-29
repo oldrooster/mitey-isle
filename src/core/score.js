@@ -1,7 +1,7 @@
 // The background music: one long loop per area, streamed in short pieces so an iPad never holds a whole track.
 // Pieces overlap by LAP either side and are blended over FADE inside the overlap, where both hold the very same sound.
 import TRACKS from './tracks.json';
-const LAP = .15, FADE = .03, BASE = import.meta.env.BASE_URL + 'music/', V = { cove: 4 }, /* raise a track's number when it is replaced */ EASE = 2.6;
+const LAP = .15, FADE = .03, BASE = import.meta.env.BASE_URL + 'music/', V = { cove: 4, plains: 2, peaks: 2, canyon: 2, dunes: 2, swamp: 2, jungle: 2, reef: 2, temple: 2, mine: 2 }, /* raise a track's number when it is replaced */ EASE = 2.6;
 export class Score {
   constructor(ctx, out) { this.ctx = ctx; this.low = ctx.createBiquadFilter(); this.low.type = 'lowpass'; this.low.frequency.value = 18000; this.low.Q.value = .3; this.low.connect(out); this.decks = []; this.at = {}; this.held = 0; this.fails = 0; }
   get playing() { return this.decks.some(d => !d.off && d.live); }

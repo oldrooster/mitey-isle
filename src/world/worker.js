@@ -4,7 +4,7 @@ import { unzlibSync } from 'fflate';
 import { BufferGeometry, BufferAttribute, DataUtils } from 'three';
 import { MeshBVH } from 'three-mesh-bvh';
 import { TerrainData } from './terrainData.js';
-import { X0, Z0, NX, NZ, STEP, CHUNK, SITES, regionWeights, blocked, isHole, POOLS, ISLETS } from './layout.js';
+import { X0, Z0, NX, NZ, STEP, CHUNK, SITES, GRIDS, gridLocal, regionWeights, blocked, isHole, POOLS, ISLETS } from './layout.js';
 import { SCATTER } from './flora.js';
 import { buildSite } from './sites/index.js';
 import { buffersOf } from './kit.js';
@@ -67,14 +67,14 @@ function grass({ cx, cz, n }) { // 16 m tufts cell
     const sc = (.75 + R() * .7) * (dry ? 1.3 : .75 + fbm(x * .05, z * .05, 2) * .5 + .3), c = Math.cos(rot) * sc, q = Math.sin(rot) * sc; (dry ? d : g).push(c, 0, -q, 0, 0, sc, 0, 0, q, 0, c, 0, x, y, z, 1); }
   return { g: new Float32Array(g), d: new Float32Array(d) };
 }
-function split(o, size) { // cut a big site into tiles so it can be culled and LOD'ed piecewise
-  const tri = new Map(), P = o.position, I = o.index; for (let i = 0; i < I.length; i += 3) { const x = (P[I[i] * 3] + P[I[i + 1] * 3] + P[I[i + 2] * 3]) / 3, z = (P[I[i] * 3 + 2] + P[I[i + 1] * 3 + 2] + P[I[i + 2] * 3 + 2]) / 3, k = Math.floor(x / size) + ',' + Math.floor(z / size); let a = tri.get(k); if (!a) tri.set(k, a = []); a.push(I[i], I[i + 1], I[i + 2]); }
+function split(o, size, at = (x, z) => Math.floor(x / size) + ',' + Math.floor(z / size)) { // cut a big site into tiles so it can be culled and LOD'ed piecewise
+  const tri = new Map(), P = o.position, I = o.index; for (let i = 0; i < I.length; i += 3) { const x = (P[I[i] * 3] + P[I[i + 1] * 3] + P[I[i + 2] * 3]) / 3, z = (P[I[i] * 3 + 2] + P[I[i + 1] * 3 + 2] + P[I[i + 2] * 3 + 2]) / 3, k = at(x, z); let a = tri.get(k); if (!a) tri.set(k, a = []); a.push(I[i], I[i + 1], I[i + 2]); }
   return [...tri].map(([key, l]) => { const mp = new Map(), idx = new Uint32Array(l.length); let n = 0; l.forEach((v, i) => { let q = mp.get(v); if (q === undefined) mp.set(v, q = n++); idx[i] = q; }); const pick = (s, c, A) => { const d = new A(n * c); for (const [v, q] of mp) for (let e = 0; e < c; e++) d[q * c + e] = s[v * c + e]; return d; }; return { key, position: pick(P, 3, Float32Array), normal: pick(o.normal, 4, Int8Array), color: pick(o.color, 4, Uint8Array), uv: pick(o.uv, 2, Float32Array), misc: pick(o.misc, 4, Uint8Array), index: idx }; });
 }
 function site({ i, lod }) {
   const s = SITES[i], { out, y0 } = buildSite(s, lod, T); let bvh = null;
   if (out.cpos) { const g = new BufferGeometry(); g.setAttribute('position', new BufferAttribute(out.cpos, 3)); g.setIndex(new BufferAttribute(out.cindex, 1)); const b = new MeshBVH(g, { maxLeafSize: 8 }); bvh = MeshBVH.serialize(b, { cloneBuffers: false }); out.cindex = g.index.array; }
-  const parts = s.r > 90 ? split(out, 64) : [{ key: 'all', ...out }]; return { y0, parts: parts.map(({ key, position, normal, color, uv, misc, index }) => ({ key, position, normal, color, uv, misc, index })), lights: out.lights, marks: out.marks, cpos: out.cpos, cindex: out.cindex, ctag: out.ctag, bvh };
+  const parts = s.r > 90 ? split(out, 64) : (G => G && !lod && split(out, 22, (x, z) => { const [u, v] = gridLocal(G, x + s.x, z + s.z); return Math.floor((u - G.hall) / 22) + ',' + Math.floor((v - G.c * (8 - G.enter)) / 24); }))(GRIDS.find(g => g.id === s.tunnel)) || [{ key: 'all', ...out }]; return { y0, parts: parts.map(({ key, position, normal, color, uv, misc, index }) => ({ key, position, normal, color, uv, misc, index })), lights: out.lights, marks: out.marks, cpos: out.cpos, cindex: out.cindex, ctag: out.ctag, bvh };
 }
 const F = { chunk, scatter, grass, site, maps };
 self.onmessage = ({ data: { id, fn, a } }) => {

@@ -16,7 +16,7 @@ The mirror temple was judged "good difficulty", after two harder rooms were adde
 - No spoilers: menus never name a puzzle until it has been finished once.
 
 ## Music
-The cove uses Lyria 3.5 with a screenshot of the place as the mood (three minutes at most) and the `drift` rules: soft held chords, no pattern, no percussion. Waiting to hear if that style is approved before using it elsewhere. The other areas are still Lyria 4 (`tools/music`, needs the Gemini key). With Lyria 4 always ask for a five minute track, it costs the same as a short one, and use as much of it as will loop seamlessly. One track per area, matched to its theme. It must be background: light, laid back, no lead melody, three soft instruments at most (the `calm` prompt rules). Busy or tuneful tracks were rejected as distracting.
+Every area uses Lyria 3.5 with a screenshot of the place as the mood (`tools/music/places`) and the `drift` rules: soft held chords, no pattern, no percussion. The cove was approved in this style ("that's better music, replace the rest"). Tracks are three minutes at most; make four takes, keep the calmest (few attacks, small loudness swing) that also loops cleanly, at about -20 LUFS. Needs the Gemini key. One track per area, matched to its theme. It must be background: light, laid back, no lead melody, three soft instruments at most (the `calm` prompt rules). Busy or tuneful tracks were rejected as distracting.
 
 ## House rules
 - Run `npm run bake` after changing `layout.js` heights, paths, sites or tunnels, then `npm run build`.
