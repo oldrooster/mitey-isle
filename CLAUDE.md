@@ -20,5 +20,6 @@ The mirror temple was judged "good difficulty", after two harder rooms were adde
 Every area uses Lyria 3.5 with a screenshot of the place as the mood (`tools/music/places`) and the `drift` rules: soft held chords, no pattern, no percussion. The cove was approved in this style ("that's better music, replace the rest"). Tracks are three minutes at most; make four takes, keep the calmest (few attacks, small loudness swing) that also loops cleanly, at about -20 LUFS. Needs the Gemini key. One track per area, matched to its theme. It must be background: light, laid back, no lead melody, three soft instruments at most (the `calm` prompt rules). Busy or tuneful tracks were rejected as distracting.
 
 ## House rules
+- Every chest drawn with `chest()` can be opened and holds its own named treasure. After adding, moving or removing one, update `src/world/treasures.js` until `node tools/chestlist.mjs` finds no problems. Ids are site # number in building order and are saved, so put new chests last in their site. The Quarry's stacked chests are puzzle walls, not treasure.
 - Run `npm run bake` after changing `layout.js` heights, paths, sites or tunnels, then `npm run build`.
 - No enemies. Storybook look. Must run well on an iPad: Low, Medium and High graphics.

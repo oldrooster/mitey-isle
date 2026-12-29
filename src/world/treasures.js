@@ -1,0 +1,20 @@
+// What is inside every treasure chest on the isle: chest id (site # number) → [area, treasure].
+// The ids come from where chest() is called while a site is built. After adding or removing a chest,
+// `node tools/chestlist.mjs` says which ids are missing here or left over.
+const port = ['A tin of ship\'s biscuits, still crunchy', 'The harbour master\'s other boot', 'A teapot shaped like a whale', 'Forty-one lucky pennies', 'A map of somebody\'s garden', 'A very small cannon', 'The baker\'s golden rolling pin', 'A jar of green sea glass',
+  'A wooden leg, never used', 'Half a love letter to a mermaid', 'A tambourine full of sand', 'A ruby the size of a plum', 'A hat for a parrot', 'Nine silver spoons', 'A music box that hums sea shanties', 'A ship in a bottle in a bottle', 'A bag of polished marbles', 'A brass button collection',
+  'A crab-shaped brooch', 'The biggest pearl in Port Smuggler', 'A pair of ruby slippers, one size too small', 'A clock that only knows tea time', 'A silver whistle for calling gulls', 'A wobbly tooth, dipped in gold', 'A fan made of peacock feathers', 'A chess set with a missing king',
+  'The missing chess king', 'A bar of gold shaped like a fish', 'A striped sock full of doubloons', 'A painted eye patch', 'A sapphire doorknob', 'A sandy crown'];
+export const TREASURES = {
+  ...Object.fromEntries(port.map((t, i) => ['village_545_650#' + i, ['cove', t]])),
+  'tunnel_smuggler#0': ['cove', 'A lantern that never blows out'], 'tunnel_beach#0': ['cove', 'A bucket of golden sand'], 'tunnel_hideout#0': ['cove', 'A smuggler\'s false moustache'], 'tunnel_hideout#1': ['cove', 'A crate of extremely old cheese'],
+  'camp_612_541#0': ['plains', 'A silver toasting fork'], 'labyrinth_577_425#0': ['plains', 'A ball of string, for next time'], 'labyrinth_577_425#1': ['plains', 'A golden compass that points to supper'], 'tunnel_moonpool#0': ['plains', 'A bottle of moonlight'], 'tunnel_quarry#0': ['plains', 'A box, inside a box, inside a box'],
+  'summitFlag_576_180#0': ['peaks', 'A snow globe with real snow'], 'lodge_524_204#0': ['peaks', 'A pair of golden snowshoes'], 'lodge_524_204#1': ['peaks', 'The cook\'s secret soup recipe'], 'tunnel_dragon#0': ['peaks', 'A dragon scale, still warm'], 'tunnel_dragon#1': ['peaks', 'A dragon\'s favourite teacup'], 'tunnel_frozen#0': ['peaks', 'Mittens knitted from silver'], 'tunnel_frozen#1': ['peaks', 'A star chart sewn with diamonds'], 'tunnel_frozen#2': ['peaks', 'An icicle that will not melt'],
+  'greatTree_905_212#0': ['swamp', 'An acorn made of emerald'], 'tunnel_cellar#0': ['swamp', 'Griselda\'s second best cauldron'],
+  'pyramid_945_415#0': ['jungle', 'A jade monkey with a cheeky grin'], 'temple_790_456#0': ['jungle', 'A golden leaf, light as a feather'], 'temple_968_494#0': ['jungle', 'A stone drum with gold sticks'], 'tunnel_mushroom#0': ['jungle', 'A mushroom that glows in your pocket'], 'tunnel_choir#0': ['jungle', 'A tuning fork made of jade'],
+  'desertRuin_200_455#0': ['dunes', 'An hourglass that runs upwards'], 'tunnel_tombroom#0': ['dunes', 'A golden cat with one raised paw'], 'tunnel_tombroom#1': ['dunes', 'A scarab that rolls by itself'], 'tunnel_suntemple#0': ['dunes', 'A bracelet of tiny suns'], 'tunnel_suntemple#1': ['dunes', 'The Sun King\'s sunglasses'],
+  'tunnel_railway#0': ['canyon', 'A golden pickaxe'], 'tunnel_railway#1': ['canyon', 'The stationmaster\'s silver watch'],
+  'wreck_852_628#0': ['reef', 'The bell of the Salty Mite'], 'wreck_806_662#0': ['reef', 'A sunken captain\'s dinner plates'], 'grotto_945_645#0': ['reef', 'A comb made of coral'], 'grotto_945_645#1': ['reef', 'A mermaid\'s hand mirror'], 'sunkenTemple_885_685#0': ['reef', 'A trident, just the right size'], 'tunnel_palace#0': ['reef', 'A crown of pink shells'], 'tunnel_palace#1': ['reef', 'A bath duck fit for a sea king'],
+  'islet_155_160#0': ['sea', 'A message in a bottle: "Is anybody there?"'], 'islet_975_140#0': ['sea', 'A message in a bottle: "Yes! Hello!"']
+};
+export const CHESTS = Object.keys(TREASURES);
