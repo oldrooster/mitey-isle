@@ -18,7 +18,7 @@ export class GridRooms {
     this.rooms = []; this.tw = []; this.busy = 0; this.room = -1; this.at = { n: -1, x: 0, z: 0 }; this.p = new THREE.Vector3(1e6, 0, 0); this.shown = {}; this.idle = this.told = 0; this.sky = false; this.size = 1; this.past = []; this.tip = null; this.asked = 0; this.load();
   }
   fresh() { return { ...this.M.init(this.R[Math.min(this.n, END - 1)]) }; }
-  load() { const s = save[this.key]; this.n = s?.n || 0; this.won = !!s?.won; this.fin = s?.fin || 0; this.s = this.fresh(); if (s?.s && this.n < END) this.s = { ...this.s, ...s.s }; this.gy = this.R.map((r, i) => i < this.n ? 1 : 0); this.gy.push(this.n >= END ? 1 : 0); this.look(); }
+  load() { const s = save[this.key]; this.n = s?.n || 0; this.won = !!s?.won; this.fin = s?.fin || 0; this.s = this.fresh(); if (s?.s && this.n < END && (!this.M.fits || this.M.fits(this.R[this.n], { ...this.s, ...s.s }))) this.s = { ...this.s, ...s.s }; this.gy = this.R.map((r, i) => i < this.n ? 1 : 0); this.gy.push(this.n >= END ? 1 : 0); this.look(); }
   look() { if (this.n < END) this.V = this.M.view(this.R[this.n], this.s); }
   store() { const { p, ...s } = this.s; void p; save[this.key] = { n: this.n, s: { ...s, p: this.s.p }, won: this.won, fin: this.fin }; }
   touched() { return this.n > 0 || this.M.key(this.s) !== this.M.key(this.fresh()); }
