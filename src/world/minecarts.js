@@ -8,7 +8,7 @@ import { ribbon } from './sites/railway.js';
 import { ROOMS, GEMS, TWINS, LAST, DX, DZ, gems, pull, roll, shape, start } from './railway.js';
 import { damp, clamp } from '../core/noise.js';
 import { keepsake } from './keepsakes.js';
-import { save } from '../core/settings.js';
+import { save, nudge, sparkles } from '../core/settings.js';
 const F = MINE.y, c = MINE.c, HOME = LAST + 1, UP = new THREE.Vector3(0, 1, 0), V = new THREE.Vector3(), W = new THREE.Vector3(), E = new THREE.Euler(), TAU = Math.PI * 2;
 const at = (r, x, z) => [mineX(ROOMS[r].ox + x), F, mineZ(ROOMS[r].oz + z)], STATION = [-664, F, mineZ(MINE.out)], PRIZE = [-702, F + 1.27, -441.6], BELL = [-696.2, F + .32, -440.6], END = [-701, F, MINE.home];
 const line = pts => { const d = [0]; for (let i = 1; i < pts.length; i++) d.push(d[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1], pts[i][2] - pts[i - 1][2])); return { p: pts, d, len: d[d.length - 1] }; };
@@ -99,7 +99,7 @@ export class MineCarts {
       for (const a of o.arms) { a.k = damp(a.k, !live || this.got.has(a.id) ? 1 : 0, 7, dt); a.p.rotation.z = -a.k * 1.35; } });
     const front = this.run?.big && this.run.s > COAST.len - 60; this.gates.forEach((g, i) => { const open = i < LAST ? i < n : n >= HOME || front; this.gy[i] = damp(this.gy[i], open ? 1 : 0, i < LAST && this.run ? 7 : 3, dt); g.m.position.y = F + this.gy[i] * 3.02; g.m.visible = this.gy[i] < .985; for (const s of g.sock) s.s.visible = i < n || i === n && this.got.has(s.id); });
     this.prize.visible = n >= HOME && !this.won; this.prize.position.set(PRIZE[0], PRIZE[1] + .5 + Math.sin(t * 2) * .06, PRIZE[2]); this.prize.rotation.y = t * .8 + Math.PI; this.ring.visible = tgt?.rail === 'lever'; if (this.ring.visible) this.ring.position.set(tgt.o.x, F + .2, tgt.o.z);
-    this.spark.visible = false; if (this.told > 2 && r === n && n < LAST) { const l = this.rooms[n].lev.find(l => l.c.sol !== null && this.st[n][l.c.i] !== l.c.sol); if (l) this.spark.position.set(l.x, F + 1.75 + Math.sin(t * 3) * .08, l.z); else this.spark.position.set(this.pos.x, F + 1.9 + Math.sin(t * 3) * .08, this.pos.z); this.spark.visible = !this.run; }
-    if (play && r === n && n < LAST && !this.run) { this.idle += dt; const w = [60, 120, 180][this.told]; if (this.idle > w) { this.ev('hint', this.told < 2 ? ROOMS[n].hint[this.told] : 'I can see a sparkle! Pull the lever it is floating over.'); this.told++; } }
+    this.spark.visible = false; if (this.told > 2 && sparkles() && r === n && n < LAST) { const l = this.rooms[n].lev.find(l => l.c.sol !== null && this.st[n][l.c.i] !== l.c.sol); if (l) this.spark.position.set(l.x, F + 1.75 + Math.sin(t * 3) * .08, l.z); else this.spark.position.set(this.pos.x, F + 1.9 + Math.sin(t * 3) * .08, this.pos.z); this.spark.visible = !this.run; }
+    if (play && r === n && n < LAST && !this.run) { const h = nudge(this, dt); if (h >= 0) { this.ev('hint', h < 2 ? ROOMS[n].hint[h] : 'I can see a sparkle! Pull the lever it is floating over.'); } }
   }
 }

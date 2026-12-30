@@ -9,7 +9,7 @@ import { spot, place, gateAt, turned, pads } from './gridplan.js';
 import { flood, DX, DZ } from './gridsolve.js';
 import { keepsake } from './keepsakes.js';
 import { damp, clamp } from '../core/noise.js';
-import { save } from '../core/settings.js';
+import { save, nudge, calm, sparkles } from '../core/settings.js';
 export const HALF = 1.1, END = 8;
 const box = (p, x, z, a, b, r) => { const dx = p[0] - x, dz = p[1] - z, cx = clamp(dx, -a, a), cz = clamp(dz, -b, b), ex = dx - cx, ez = dz - cz, d = Math.hypot(ex, ez); if (d >= r) return null; if (d > 1e-5) return [ex / d, ez / d, r - d]; const px = a - Math.abs(dx), pz = b - Math.abs(dz); return px < pz ? [Math.sign(dx) || 1, 0, px + r] : [0, Math.sign(dz) || 1, pz + r]; };
 export class GridRooms {
@@ -53,7 +53,7 @@ export class GridRooms {
     if (t.fin) return this.finish(t, ctl); if (t.exit) return this.solved(ctl); const m = t.m; if (m.no) { this.ev('bad', this.why(m)); const o = this.rooms[this.n].things.get(m.at); if (o) { const p = o.position.clone(), s = turned(this.n) ? -1 : 1; this.move(o, p, .22, null, p.clone().add(new THREE.Vector3(DX[t.d] * s * .08, 0, DZ[t.d] * s * .08))); } return; }
     this.past.push(this.s); if (this.past.length > 300) this.past.shift(); this.s = m.s; this.look(); this.tip = null; const o = this.rooms[this.n], g = o.things.get(m.at), to = c => { const [u, v] = this.spot(this.n, c); return new THREE.Vector3(u, 0, v); };
     if (m.a === 'push') { o.things.delete(m.at); this.ev('push', m); if (!m.sunk) o.things.set(m.end, g); this.move(g, to(m.end), .16 + m.n * (this.glide || .3), () => { if (m.sunk) { this.ev('splash', this.world(...this.spot(this.n, m.end), .2)); const e = to(m.end); e.y = -2.1; this.move(g, e, .35, () => { o.g.remove(g); }); const s = o.slabs.get(m.end); s.visible = true; this.move(s, to(m.end), .35, null, to(m.end).setY(-.6)); } else this.ev('stop', m); }); }
-    else this.deed(m, o, g, to, ctl); this.store(); this.idle = Math.min(this.idle, [60, 120, 180][Math.min(2, this.told)] - 25); this.ask();
+    else this.deed(m, o, g, to, ctl); this.store(); this.idle = calm(this.idle, this.told); this.ask();
   }
   // undo the last thing done, or put the whole room back
   undo(ctl) { if (this.room !== this.n || this.n >= END || this.busy > 0 || this.riding) return; const s = this.past.pop(); if (!s) return this.ev('bad', 'There is nothing to take back yet.'); this.put(s, ctl); this.ev('undo'); }
@@ -63,7 +63,7 @@ export class GridRooms {
   rise() { return 0; } // how high the floor is on a square
   solved() { const n = this.n; this.n++; this.past = []; this.idle = this.told = 0; this.tip = null; this.sky = false; this.lay(n); for (const m of this.rooms[n].slabs.values()) this.move(m, m.position.clone(), .8, null, m.position.clone().setY(-1)); this.s = this.fresh(); this.look(); this.store(); this.ev('solved', n); }
   // --- hints
-  ask() { this.asked++; if (this.told < 3 || this.n >= END) return; try { this.wk ||= Object.assign(new Worker(new URL('./gridhint.js', import.meta.url), { type: 'module' }), { onmessage: e => { if (e.data.id !== this.asked) return; this.tip = e.data; if (e.data.len === -1) this.ev('stuck'); } }); this.wk.postMessage({ id: this.asked, kind: this.key, n: this.n, s: this.s }); } catch { /* hints are a luxury */ } }
+  ask() { this.asked++; if (this.told < 3 || this.n >= END) return; try { this.wk ||= Object.assign(new Worker(new URL('./gridhint.js', import.meta.url), { type: 'module' }), { onmessage: e => { if (e.data.id !== this.asked) return; this.tip = e.data; if (e.data.len === -1 && sparkles()) this.ev('stuck'); } }); this.wk.postMessage({ id: this.asked, kind: this.key, n: this.n, s: this.s }); } catch { /* hints are a luxury */ } }
   hears() { return false; } // is there a song here to listen to?
   // --- looking down from above
   spy() { if (this.room >= 0 && this.room < END) { this.sky = !this.sky; this.ev('sky', this.sky); return true; } return false; }
@@ -99,8 +99,8 @@ export class GridRooms {
     if (r === n && n < END && !this.riding) { const c = this.cell(); if (this.V[c] !== 1 && c !== this.s.p) { if (this.M.walk(this.R[n], this.s, c, this.V)) this.s.p = c; else if (this.s.x && this.V.wind?.[c]) { this.past.push(this.s); this.s = { ...this.s, x: 0, p: c }; this.look(); this.store(); this.ev('out'); this.ask(); } } }
     this.gates.forEach((g, i) => { this.gy[i] = damp(this.gy[i], i < END ? i < n ? 1 : 0 : n >= END ? 1 : 0, 3, dt); this.swing(g, this.gy[i]); }); this.dark.visible = this.sky; if (this.sky) this.dark.position.set(u, -1.6, v);
     const on = tgt?.grid === this && !tgt.fin && r < END; this.mark.visible = on; this.arrow.visible = false; if (on) { const [cu, cv] = this.spot(r, tgt.c), s = turned(r) ? -1 : 1, d = tgt.d; this.mark.position.set(cu + DX[d] * s * 2.2, .03 + this.rise(tgt.c), cv + DZ[d] * s * 2.2); if (tgt.m && ['push', 'ride'].includes(tgt.m.a) && !tgt.m.no) { this.arrow.visible = true; const f = 3.75 + Math.sin(t * 5) * .1; this.arrow.position.set(cu + DX[d] * s * f, .5 + this.rise(tgt.c), cv + DZ[d] * s * f); this.arrow.rotation.y = Math.atan2(DX[d] * s, DZ[d] * s); } }
-    this.spark.visible = false; if (this.told > 2 && r === n && n < END && this.tip?.step && !this.busy) { const [su, sv] = this.spot(n, this.tip.step.at); this.spark.position.set(su, (this.key === 'tide' ? 3.7 : 2.1) + Math.sin(t * 3) * .1, sv); this.spark.visible = true; } else if (this.told > 2 && r === n && n < END && this.tip?.len === 0) { const g = this.gates[n]; this.spark.position.set(g.u, 1.9 + Math.sin(t * 3) * .1, g.v); this.spark.visible = true; }
-    if (play && r === n && n < END && this.told < 3) { this.idle += dt; if (this.idle > [60, 120, 180][this.told]) { this.told++; this.ev('hint', this.told < 3 ? this.R[n].hint[this.told - 1] : 'I can see a sparkle! Try the thing it is floating over.'); if (this.told === 3) this.ask(); } }
+    this.spark.visible = false; if (this.told > 2 && sparkles() && r === n && n < END && this.tip?.step && !this.busy) { const [su, sv] = this.spot(n, this.tip.step.at); this.spark.position.set(su, (this.key === 'tide' ? 3.7 : 2.1) + Math.sin(t * 3) * .1, sv); this.spark.visible = true; } else if (this.told > 2 && sparkles() && r === n && n < END && this.tip?.len === 0) { const g = this.gates[n]; this.spark.position.set(g.u, 1.9 + Math.sin(t * 3) * .1, g.v); this.spark.visible = true; }
+    if (play && r === n && n < END && this.told < 3) { if (nudge(this, dt) >= 0) { this.ev('hint', this.told < 3 ? this.R[n].hint[this.told - 1] : 'I can see a sparkle! Try the thing it is floating over.'); if (this.told === 3) this.ask(); } }
     this.live(dt, t, p, ctl);
   }
 }

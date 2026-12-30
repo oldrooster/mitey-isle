@@ -13,7 +13,7 @@ The mirror temple was judged "good difficulty", after two harder rooms were adde
 - The song rooms were judged "quite tough" and made easier: the old sixth room (two birds, six stands) is now the last and hardest, with the others climbing gently to it. Do not go past that there.
 - Exactly one real answer per room, proven by a script (`tools/suncheck.mjs`, `tools/railcheck.mjs`, `tools/gridcheck.mjs`). `tools/riddlegen` is the search that found the Quarry rooms. Never ship a room that has not been proven.
 - Hard means thinking ahead: controls that are linked, order that matters. Never fast reflexes, never punishment. Nobody gets hurt and nothing is lost by trying.
-- Biscuit helps at 60, 120 and 180 seconds without progress, never sooner: two spoken hints, then a sparkle on the next thing to change.
+- Biscuit helps at 60, 120 and 180 seconds without progress: two spoken hints, then a sparkle on the next thing to change. That is the "Some" setting, and the default. Players can choose Lots, Some, Few or None in Settings (`HINTS` in `settings.js`); every puzzle must time its hints with `nudge()` so that the setting works there too.
 - Things should come from the world (light is caught by a lens, a cart is ridden), not appear from nowhere, and the player does the fun part by hand.
 - No spoilers: menus never name a puzzle until it has been finished once.
 

@@ -8,7 +8,7 @@ import { C } from './sites/common.js';
 import { ITEMS, ROOMS, COLORS, CHAINS, LAST, DOOR, ENTRY, SUN as DISC, PEDESTAL, trace, at, turn, start } from './sunmaze.js';
 import { damp, angDiff } from '../core/noise.js';
 import { keepsake } from './keepsakes.js';
-import { save } from '../core/settings.js';
+import { save, nudge, sparkles } from '../core/settings.js';
 const BH = 1.3, TAU = Math.PI * 2, loc = (x, z) => z >= 40 ? [(x - 4) * 2, 1.2, -12.5 + (z - 40) * 2] : [(x - 4) * 2, SUN.floor, -25.5 - (26 - z) * 2];
 const c = Math.cos(SUN.rot), n = Math.sin(SUN.rot), M = new THREE.Matrix4(), Q = new THREE.Quaternion(), P = new THREE.Vector3(), S = new THREE.Vector3(), V = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0), COL = COLORS.map(q => new THREE.Color(q)), DAY = COL[0].clone(), NIGHT = new THREE.Color(0xd3deff), LENS = SUN.lens, FIRST = ITEMS.find(e => e.first), REST = [-.42, .1];
 const dirOf = (a, p) => [Math.cos(p) * Math.cos(a), Math.sin(p), Math.cos(p) * Math.sin(a)];
@@ -106,12 +106,12 @@ export class SunTemple {
     for (const o of this.it) if (o.e.t === 'crystal') { const s = this.t.segs.find(s => s.b[0] === o.e.x && s.b[1] === o.e.z), on = s && F >= s.l + s.len && this.t.lit.has(o.e.i) && (!o.e.c2 || this.t.segs.every(s => s.b[0] !== o.e.x || s.b[1] !== o.e.z || F >= s.l + s.len)); if (o.e.c2 && !on) for (const s of this.t.segs) if (s.b[0] === o.e.x && s.b[1] === o.e.z && F >= s.l + s.len && (s.c === o.e.c || s.c === o.e.c2)) glow([o.g.position.x + (s.c === o.e.c ? -.34 : .34), o.g.position.y + 2.15, o.g.position.z], .42, COL[s.c]); if (on && !o.on) this.ev('lit', o.e.c); o.on = on; o.g.rotation.y = 0; if (on) glow([o.g.position.x, o.g.position.y + 1.25, o.g.position.z], .75, COL[o.e.c]); }
     if (this.t.sun && F >= this.end) { const q = up(...DISC); q[1] += 1.3; glow(q, 2.4 + .1 * Math.sin(t * 2), COL[0]); }
     // a sparkle on the piece that still needs a nudge, once Biscuit has run out of hints
-    if (this.told > 2 && !this.n && !this.lock) { const q = up(FIRST.x, FIRST.z); q[1] += 1.7 + Math.sin(t * 3) * .1; glow(q, .3, COL[0]); if (!this.aiming) glow([LENS[0] + .4, LENS[1] + 1.9 + Math.sin(t * 3) * .1, LENS[2]], .3, COL[0]); }
-    else if (this.told > 2 && this.n < LAST) { const e = ITEMS.find(e => e.r === this.n && e.sol !== null && e.t !== 'crystal' && this.st[e.i] !== e.sol); if (e) { const q = loc(...at(e, this.st[e.i])); q[1] += 2.15 + Math.sin(t * 3) * .08; glow(q, .2, COL[0]); } }
+    if (this.told > 2 && sparkles() && !this.n && !this.lock) { const q = up(FIRST.x, FIRST.z); q[1] += 1.7 + Math.sin(t * 3) * .1; glow(q, .3, COL[0]); if (!this.aiming) glow([LENS[0] + .4, LENS[1] + 1.9 + Math.sin(t * 3) * .1, LENS[2]], .3, COL[0]); }
+    else if (this.told > 2 && sparkles() && this.n < LAST) { const e = ITEMS.find(e => e.r === this.n && e.sol !== null && e.t !== 'crystal' && this.st[e.i] !== e.sol); if (e) { const q = loc(...at(e, this.st[e.i])); q[1] += 2.15 + Math.sin(t * 3) * .08; glow(q, .2, COL[0]); } }
     this.core.count = this.halo.count = a; this.glows.count = b; for (const m of [this.core, this.halo, this.glows]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
     this.prize.visible = this.n === LAST && !this.got(); this.prize.position.y = this.py + Math.sin(t * 2) * .06; this.prize.rotation.y = t * .8; this.ring.visible = tgt?.puz === 'item'; if (this.ring.visible) { const q = tgt.o.g.position; this.ring.position.set(q.x, q.y + .06, q.z); }
     // greet each room once, and let Biscuit help anyone who is stuck
     const r = this.where(); if (r !== this.room) { this.room = r; if (play && r >= 0 && !this.shown[r] && (r === LAST || r >= this.n)) { this.shown[r] = 1; this.ev('room', r); } }
-    if (play && r === this.n && r < LAST) { this.idle += dt; const w = [60, 120, 180][this.told]; if (this.idle > w) { this.ev('hint', this.told < 2 ? !r && !this.lock ? ['See that great glass in the wall? It drinks the sky! Grab it and swing the light around.', 'Point the light at the mirror with the little sun on top. It stands in the middle of the courtyard.'][this.told] : ROOMS[r].hint[this.told] : 'I can see a sparkle! Try the thing it is floating over.'); this.told++; } }
+    if (play && r === this.n && r < LAST) { const h = nudge(this, dt); if (h >= 0) { this.ev('hint', h < 2 ? !r && !this.lock ? ['See that great glass in the wall? It drinks the sky! Grab it and swing the light around.', 'Point the light at the mirror with the little sun on top. It stands in the middle of the courtyard.'][h] : ROOMS[r].hint[h] : 'I can see a sparkle! Try the thing it is floating over.'); } }
   }
 }

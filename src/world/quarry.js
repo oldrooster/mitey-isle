@@ -14,6 +14,7 @@ import { turned, pads } from './gridplan.js';
 import { DX, DZ } from './gridsolve.js';
 import { C, TAU } from './sites/common.js';
 import { damp, clamp } from '../core/noise.js';
+import { nudge } from '../core/settings.js';
 const G = GRIDS.find(g => g.id === 'quarry'), SIZE = [.34, 1, 1.85], BEAM = 1.38, TALL = 1.95, SOLID = '#-+<>^v/\\STLO01234Kkj', CU = (gridU(G, -8.5) + gridU(G, -1.5)) / 2, CV = (gridV(G, 8.5) + gridV(G, 16.5)) / 2;
 // the locks on the great chest, from left to right, and the order the rhyme asks for
 export const LOCKS = ['tide', 'sun', 'witch', 'mine', 'ice', 'song'], ORDER = ['sun', 'ice', 'tide', 'mine', 'song', 'witch'], CHEST = [CU - 3.2, CV], RHYME = [CU + 1.2, CV - 3.4];
@@ -134,7 +135,7 @@ export class Quarry extends GridRooms {
     });
     if (here && this.s.t) this.row(this.s.t, this.u, p.y - this.F + 2.3 * this.size + .25, this.v, (this.sky ? .55 : .26) * (this.sky ? 1 : Math.max(.5, this.size))); // the tune she is humming goes along with her
     const near = r === END || r === END - 1 || this.gy[END] > .5 && r < 0; this.stageG.visible = near; if (near) { const L = this.open2(); LOCKS.forEach((id, i) => { const on = L.includes(id), m = this.keys[i], [u, v] = lockAt(i); m.visible = on; m.position.set(u - .02, 1.28, v); m.rotation.z = on ? t * .6 : 0; }); const open = this.got() ? 1 : 0; this.lid = clamp(this.lid + (open ? dt * .55 : -dt * 2)); const e = this.lid * this.lid * (3 - 2 * this.lid); this.lidG.rotation.z = e * 1.75; this.glow.material.opacity = e * (.16 + Math.sin(t * 2) * .03); this.hat.visible = e > .5 && !this.won; this.hat.position.set(CHEST[0] + .4, 3.2 + e * 1.1 + Math.sin(t * 1.6) * .08, CHEST[1]); this.hat.rotation.y = t * .8; this.hat.scale.setScalar(1.9); }
-    if (r === END && !this.got()) { this.wait2 = (this.wait2 || 0) + dt; const h = this.told2 || 0; if (h < 3 && this.wait2 > [60, 120, 180][h]) { this.told2 = h + 1; this.ev('hint', ['Each line of the rhyme is about one keepsake. Which one wakes the land each day?', 'The sun first, then the ice. Which one came from under the sea?', 'Sun, ice, pearl, cog, whistle, and the teacup last of all.'][h]); } }
+    if (r === END && !this.got()) { const h = nudge(this, dt, 'wait2', 'told2'); if (h >= 0) { this.ev('hint', ['Each line of the rhyme is about one keepsake. Which one wakes the land each day?', 'The sun first, then the ice. Which one came from under the sea?', 'Sun, ice, pearl, cog, whistle, and the teacup last of all.'][h]); } }
     this.prize.visible = false; this.arms.visible = false; this.notes.geometry.instanceCount = this.nn; this.nA.needsUpdate = this.nB.needsUpdate = true; void ctl;
   }
 }

@@ -7,7 +7,7 @@ import { spot, turned } from './gridplan.js';
 import { animalKit } from './figures.js';
 import { C, TAU } from './sites/common.js';
 import { damp, clamp } from '../core/noise.js';
-import { save } from '../core/settings.js';
+import { save, nudge } from '../core/settings.js';
 const G = GRIDS.find(g => g.id === 'choir'), { ANIMALS, SH } = SONGS, CU = (gridU(G, -8.5) + gridU(G, -1.5)) / 2, CV = (gridV(G, 8.5) + gridV(G, 16.5)) / 2, V3 = new THREE.Vector3(), MAX = 190;
 export const BEAT = .3; // seconds from one note to the next, in every song
 export const NOTE = [0x3aa0ff, 0x46c84a, 0xffc62a, 0xff5a8c]; // low to high: drop, leaf, sun, flower
@@ -107,7 +107,7 @@ export class Choir extends GridRooms {
     });
     const near = r === END || r === END - 1 || this.gy[END] > .5 && r < 0; this.stageG.visible = near; if (this.wait > 0 && (this.wait -= dt) <= 0) { const f = this.after; this.after = null; f?.(); }
     if (near) { const X = CU - 6.5, s = this.line.map(i => PARTS[i]).join(''), z = .92; for (let i = 0; i < ANTHEM.length; i++) { const v = CV - (i - (ANTHEM.length - 1) / 2) * 1.08; this.one(ANTHEM[i], X, 4.3, v, z, r === END ? glow(0, i) : 1); const q = this.fin ? ANTHEM[i] : s[i]; if (q !== undefined) this.one(q, X, 2.4, v, z); } SEAT.forEach(([u, v], i) => { if (!this.fin) this.row(PARTS[i], u, 2.95, v, .42, this.line.includes(i) ? .3 : 1); this.choir[i].rotation.z = this.fin ? Math.sin(t * 5 + i) * .12 : 0; }); this.open2 = clamp(this.open2 + (this.fin ? dt * .5 : -dt)); const e = this.open2 * this.open2 * (3 - 2 * this.open2); this.bud.forEach(m => { m.rotation.x = -.12 + e * 1.15; }); }
-    if (r === END && !this.fin) { this.wait2 = (this.wait2 || 0) + dt; const h = this.told2 || 0; if (h < 3 && this.wait2 > [60, 120, 180][h]) { this.told2 = h + 1; this.ev('hint', ['The song on the wall is made of everybody\'s little bits, joined up. Wave to the singers in the right order.', 'More than one singer could go first. Think about who would be left over at the end.', `The ${ANIMALS[SING[PARTS.findIndex(q => q === FIRST)]].name} goes first, and the ${ANIMALS[SING[PARTS.findIndex(q => q === LAST)]].name} goes last.`][h]); } }
+    if (r === END && !this.fin) { const h = nudge(this, dt, 'wait2', 'told2'); if (h >= 0) { this.ev('hint', ['The song on the wall is made of everybody\'s little bits, joined up. Wave to the singers in the right order.', 'More than one singer could go first. Think about who would be left over at the end.', `The ${ANIMALS[SING[PARTS.findIndex(q => q === FIRST)]].name} goes first, and the ${ANIMALS[SING[PARTS.findIndex(q => q === LAST)]].name} goes last.`][h]); } }
     this.prize.visible = this.open2 > .6 && !this.won && r === END; if (this.prize.visible) { this.prize.position.set(CU + 1.6, 1 + this.open2 * .8 + Math.sin(t * 2) * .06, CV); this.prize.rotation.y = t * .8; this.prize.scale.setScalar(1.2); } this.notes.geometry.instanceCount = this.nn; this.nA.needsUpdate = this.nB.needsUpdate = true;
   }
 }

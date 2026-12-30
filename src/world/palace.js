@@ -8,7 +8,7 @@ import { DX, DZ } from './gridsolve.js';
 import { sign, POOL } from './figures.js';
 import { C, TAU } from './sites/common.js';
 import { damp, clamp } from '../core/noise.js';
-import { save } from '../core/settings.js';
+import { save, nudge } from '../core/settings.js';
 const G = GRIDS.find(g => g.id === 'palace'), { level, high, SEA } = TIDES;
 export const STEP = 1.1; // one measure of water, and one step of the terraces, in metres
 const CU = (gridU(G, -8.5) + gridU(G, -1.5)) / 2, CV = (gridV(G, 8.5) + gridV(G, 16.5)) / 2;
@@ -108,7 +108,7 @@ export class Palace extends GridRooms {
     if (r === n && n < END && this.V.up !== this.wasUp) { if (this.wasUp !== undefined && this.R[n].plates.length) this.ev('bars', this.V.up); this.wasUp = this.V.up; }
     const near = r === END || r === END - 1 || this.gy[END] > .5 && r < 0; this.snake.visible = this.bell.visible = near; for (const [i, j] of this.jar.entries()) { j.g.visible = near; if (!near) continue; this.jl[i] = damp(this.jl[i], this.fin ? WAKE[i] : this.jugs[i], 5, dt); j.w.visible = this.jl[i] > .02; j.w.scale.y = Math.max(.01, this.jl[i] * TALL); j.ring.visible = this.hand === i; j.w.position.y = .6 + (this.hand === i ? Math.sin(t * 9) * .02 : 0); }
     if (near) { this.wake = clamp(this.wake + (this.fin ? dt * .45 : -dt)); const k = this.wake, e = k * k * (3 - 2 * k), nod = this.nod = damp(this.nod || 0, !this.won && k > .95 && Math.hypot(this.u - CU + 3.4, this.v - CV) < 4.6 ? 1 : 0, 3, dt); /* it bows once she comes close */ this.eyes.visible = k > .3; this.lids.visible = k <= .3; this.zz.visible = k < .05; this.zz.position.y = Math.sin(t * 1.2) * .12; this.head.position.set(.2 + e * .5, .75 + e * 3.5 - nod * 2.35 + Math.sin(t * 1.1) * .07, Math.sin(t * .7) * .1 * k); this.head.rotation.z = -.1 + (e - nod) * .05 + Math.sin(t * 1.1) * .03; this.head.scale.setScalar(1.15); this.coil.position.y = Math.sin(t * .9) * .1; }
-    if (r === END && !this.fin) { this.wait2 = (this.wait2 || 0) + dt; const h = this.told2 || 0; if (h < 3 && this.wait2 > [60, 120, 180][h]) { this.told2 = h + 1; this.ev('hint', ['Look at the red lines. The big jug and the middle one should both stop at four, and the little one should be empty.', 'Start by filling the middle jug from the big one, then the little one from the middle. A jug that is full to the brim tells you exactly how much you poured.', 'When the middle jug has only two left, tip the little one into the big one, and pour those two into the little one. Then do it all once more.'][h]); } }
+    if (r === END && !this.fin) { const h = nudge(this, dt, 'wait2', 'told2'); if (h >= 0) { this.ev('hint', ['Look at the red lines. The big jug and the middle one should both stop at four, and the little one should be empty.', 'Start by filling the middle jug from the big one, then the little one from the middle. A jug that is full to the brim tells you exactly how much you poured.', 'When the middle jug has only two left, tip the little one into the big one, and pour those two into the little one. Then do it all once more.'][h]); } }
     this.prize.visible = this.wake > .8 && !this.won && r === END; if (this.prize.visible) { this.prize.position.set(CU - 5.2 + 2.5, this.head.position.y + .55 + Math.sin(t * 2) * .04, CV); this.prize.rotation.y = Math.PI / 2; this.prize.scale.setScalar(1.2); }
   }
 }
