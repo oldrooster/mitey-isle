@@ -1,4 +1,5 @@
 // The Sun King's Mirrors, live: mirrors you can turn, light that travels, gates that rise.
+import { sparkle, twinkle } from './sparkle.js';
 import * as THREE from 'three';
 import { Kit } from './kit.js';
 import { meshFrom } from '../player/mitey.js';
@@ -58,7 +59,7 @@ export class SunTemple {
     { const [x, y, z] = loc(...PEDESTAL); this.prize = mk(.5, k => { k.mat('cloth', 0xf0dca8).grid((u, v) => [(u - .5) * .74 + Math.sin(v * 9) * .02, (v - .5) * .56 + Math.sin(u * 11) * .02, Math.sin(u * 5) * .04], 8, 6, { double: true }); k.mat('paint', 0xb3283a).box(.12, -.06, .035, .2, .04, .02, { rz: .8 }).box(.12, -.06, .035, .2, .04, .02, { rz: -.8 }); k.color(0x5a3f28); for (let i = 0; i < 4; i++) k.box(-.26 + i * .1, .12 - i * .03, .04, .06, .025, .02, { rz: -.3 }); k.push(0, -.42, .06, 0, 0, 0, .62); keepsake(k, 'sun'); k.pop(); }); this.prize.position.set(x, y + 1.75, z); this.py = y + 1.75; this.g.add(this.prize); }
     this.ring = new THREE.Mesh(new THREE.TorusGeometry(.62, .035, 6, 32).rotateX(Math.PI / 2), new THREE.MeshBasicMaterial({ color: 0xffe08a, toneMapped: false })); this.g.add(this.ring);
     const cyl = new THREE.CylinderGeometry(1, 1, 1, 8, 1, true).rotateX(Math.PI / 2).translate(0, 0, .5), im = (g, o, cap) => { const m = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, fog: false, ...o }), cap); m.frustumCulled = false; m.setColorAt(0, COL[0]); m.count = 0; this.g.add(m); return m; };
-    this.core = im(cyl, { opacity: .96 }, 160); this.halo = im(cyl, { opacity: .3, blending: THREE.AdditiveBlending }, 160); this.glows = im(new THREE.IcosahedronGeometry(1, 2), { opacity: .26, blending: THREE.AdditiveBlending }, 340); this.built = true;
+    this.core = im(cyl, { opacity: .96 }, 160); this.halo = im(cyl, { opacity: .3, blending: THREE.AdditiveBlending }, 160); this.glows = im(new THREE.IcosahedronGeometry(1, 2), { opacity: .26, blending: THREE.AdditiveBlending }, 340); this.spark = sparkle(this.g); this.built = true;
   }
   ang(e) { return (e.t === 'slide' ? e.face : e.t === 'wheel' ? 0 : this.st[e.i]) * Math.PI / 4; }
   where() { const [x, y, z] = this.p; this.roof = z > -12 && z < 3.5 && Math.abs(x) < 8.5 && y > .8; if (z > -12 && z < 18 && Math.abs(x) < 20 && y > -1) return 0; if (z > -24.5) return -1; const gx = x / 2 + 4, gz = 26 + (z + 25.5) / 2; if (gz < 9.6 && gx > .4) return LAST; for (let i = 1; i < LAST; i++) { const r = ROOMS[i], w = (r.w || 8) - .5; if (gx > r.x + .5 && gx < r.x + w && gz > r.z + .5 && gz < r.z + w) return i; } return -1; }
@@ -106,8 +107,8 @@ export class SunTemple {
     for (const o of this.it) if (o.e.t === 'crystal') { const s = this.t.segs.find(s => s.b[0] === o.e.x && s.b[1] === o.e.z), on = s && F >= s.l + s.len && this.t.lit.has(o.e.i) && (!o.e.c2 || this.t.segs.every(s => s.b[0] !== o.e.x || s.b[1] !== o.e.z || F >= s.l + s.len)); if (o.e.c2 && !on) for (const s of this.t.segs) if (s.b[0] === o.e.x && s.b[1] === o.e.z && F >= s.l + s.len && (s.c === o.e.c || s.c === o.e.c2)) glow([o.g.position.x + (s.c === o.e.c ? -.34 : .34), o.g.position.y + 2.15, o.g.position.z], .42, COL[s.c]); if (on && !o.on) this.ev('lit', o.e.c); o.on = on; o.g.rotation.y = 0; if (on) glow([o.g.position.x, o.g.position.y + 1.25, o.g.position.z], .75, COL[o.e.c]); }
     if (this.t.sun && F >= this.end) { const q = up(...DISC); q[1] += 1.3; glow(q, 2.4 + .1 * Math.sin(t * 2), COL[0]); }
     // a sparkle on the piece that still needs a nudge, once Biscuit has run out of hints
-    if (this.told > 2 && sparkles() && !this.n && !this.lock) { const q = up(FIRST.x, FIRST.z); q[1] += 1.7 + Math.sin(t * 3) * .1; glow(q, .3, COL[0]); if (!this.aiming) glow([LENS[0] + .4, LENS[1] + 1.9 + Math.sin(t * 3) * .1, LENS[2]], .3, COL[0]); }
-    else if (this.told > 2 && sparkles() && this.n < LAST) { const e = ITEMS.find(e => e.r === this.n && e.sol !== null && e.t !== 'crystal' && this.st[e.i] !== e.sol); if (e) { const q = loc(...at(e, this.st[e.i])); q[1] += 2.15 + Math.sin(t * 3) * .08; glow(q, .2, COL[0]); } }
+    this.spark.visible = false; if (this.told > 2 && sparkles() && !this.n && !this.lock) { const q = up(FIRST.x, FIRST.z); q[1] += 1.7 + Math.sin(t * 3) * .1; glow(q, .3, COL[0]); if (!this.aiming) twinkle(this.spark, LENS[0] + .4, LENS[1] + 1.9, LENS[2], t); }
+    else if (this.told > 2 && sparkles() && this.n < LAST) { const e = ITEMS.find(e => e.r === this.n && e.sol !== null && e.t !== 'crystal' && this.st[e.i] !== e.sol); if (e) { const q = loc(...at(e, this.st[e.i])); twinkle(this.spark, q[0], q[1] + 2.15, q[2], t); } }
     this.core.count = this.halo.count = a; this.glows.count = b; for (const m of [this.core, this.halo, this.glows]) { m.instanceMatrix.needsUpdate = true; m.instanceColor.needsUpdate = true; }
     this.prize.visible = this.n === LAST && !this.got(); this.prize.position.y = this.py + Math.sin(t * 2) * .06; this.prize.rotation.y = t * .8; this.ring.visible = tgt?.puz === 'item'; if (this.ring.visible) { const q = tgt.o.g.position; this.ring.position.set(q.x, q.y + .06, q.z); }
     // greet each room once, and let Biscuit help anyone who is stuck
