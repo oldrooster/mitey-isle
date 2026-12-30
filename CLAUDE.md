@@ -20,6 +20,7 @@ The mirror temple was judged "good difficulty", after two harder rooms were adde
 ## How puzzle rooms should look
 - Griselda's cellar went back to its first, simple look: low stone blocks with clutter on top, plain bright water. A busier version (tall furniture, frames round the potions, weeds over the water, shelves round the walls) was judged distracting.
 - Put detail into the surface of things (separate stones, crate boards, book spines, spots on toadstools), never around or over a puzzle. Water stays plain. Low obstacles that cannot be jumped are fine.
+- Water you fill to make a stepping stone is a puddle sunk into the floor, as in Griselda's cellar, never a block of standing water: pushing ice into a wall of water to step over it "made no sense". In the Quarry the linked pools have a stone floor that rises as they empty.
 - Any song the player has to match can be heard first ("Hear the song"), and songs play gently and unhurried.
 
 ## Music

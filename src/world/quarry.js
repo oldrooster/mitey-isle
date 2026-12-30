@@ -4,23 +4,24 @@ import { GridRooms, END } from './gridrooms.js';
 import * as RIDDLES from './riddles.js';
 import { Cellar, mousehole, tallThing } from './cellar.js';
 import { BEAT, Choir } from './choir.js';
-import { water } from './palace.js';
+import { Frozen } from './frozen.js';
+import { sign } from './figures.js';
 import { cartKit } from './minecarts.js';
 import { keepsake } from './keepsakes.js';
 import { KEEPS } from './story.js';
 import { ANIMALS } from './songs.js';
 import { GRIDS, gridU, gridV } from './layout.js';
-import { turned, pads } from './gridplan.js';
+import { turned, pads, place } from './gridplan.js';
 import { DX, DZ } from './gridsolve.js';
 import { C, TAU } from './sites/common.js';
 import { damp, clamp } from '../core/noise.js';
-import { nudge } from '../core/settings.js';
-const G = GRIDS.find(g => g.id === 'quarry'), SIZE = [.34, 1, 1.85], BEAM = 1.38, TALL = 1.95, SOLID = '#-+<>^v/\\STLO01234Kkj', CU = (gridU(G, -8.5) + gridU(G, -1.5)) / 2, CV = (gridV(G, 8.5) + gridV(G, 16.5)) / 2;
+import { nudge, save } from '../core/settings.js';
+const G = GRIDS.find(g => g.id === 'quarry'), SIZE = [.34, 1, 1.85], BEAM = 1.38, DEEP = 1.2, SOLID = '#-+<>^v/\\STLO01234Kkj', CU = (gridU(G, -8.5) + gridU(G, -1.5)) / 2, CV = (gridV(G, 8.5) + gridV(G, 16.5)) / 2;
 // the locks on the great chest, from left to right, and the order the rhyme asks for
 export const LOCKS = ['tide', 'sun', 'witch', 'mine', 'ice', 'song'], ORDER = ['sun', 'ice', 'tide', 'mine', 'song', 'witch'], CHEST = [CU - 3.2, CV], RHYME = [CU + 1.2, CV - 3.4];
 const lockAt = i => [CHEST[0] + 2.0, CHEST[1] - (i - 2.5) * .98], base = GridRooms.prototype;
 export class Quarry extends GridRooms {
-  constructor(scene, phys, mats, ev) { super(scene, phys, mats, ev, G, RIDDLES, 'quarry'); this.queue = []; this.hop = new Map(); this.done = []; this.lid = this.won ? 1 : 0; this.lvl = [1, 0]; }
+  constructor(scene, phys, mats, ev) { super(scene, phys, mats, ev, G, RIDDLES, 'quarry'); this.queue = []; this.hop = new Map(); this.done = []; this.lid = this.won ? 1 : 0; }
   get shade() { return 0x0c0a12; } get home() { return this.s.x; } get glide() { return .24; }
   lost() { return false; }
   label(m) { return { shrink: 'sip the shrinking potion', grow: 'sip the growing potion', turn: 'turn the mirror', tap: 'turn the tap', points: 'pull the lever', bell: 'ring the bell', cart: 'ride the cart' }[m.a] || (m.a === 'sing' ? `sing to the ${ANIMALS[m.pet ?? +this.R[this.n].g[m.at]].name}` : ['push the crate', 'push the boulder', 'slide the ice'][m.kind]); }
@@ -31,19 +32,30 @@ export class Quarry extends GridRooms {
   exit() { return null; }
   shut() { return this.s.x !== 1; }
   back() { if (this.s.x !== 1) { this.s = this.fresh(); this.past = []; } }
-  ground() { return null; }
+  // the pools are puddles in the floor. Nobody walks into one, except a giant, who wades
+  ground(n, u, v) {
+    const a = place(G, u, v); if (a.n !== n) return null; const x = Math.round(a.x), z = Math.round(a.z), at = (i, j) => i < 0 || j < 0 || i > 8 || j > 7 ? '#' : this.R[n].g[j * 9 + i]; if (!'~Rab'.includes(at(x, z))) return null; const wet = (i, j) => n === this.n && '~Rab'.includes(at(i, j)) && this.V[j * 9 + i] === 2; if (!wet(x, z)) return this.F;
+    let e = 1; for (let d = 0; d < 4; d++) if (!wet(x + DX[d], z + DZ[d])) e = Math.min(e, .5 - (a.x - x) * DX[d] - (a.z - z) * DZ[d]); return this.F - .55 * clamp((e - .3) / .18);
+  }
   shape(n, x, z) { if (x < 0 || z < 0 || x > 8 || z > 7) return 0; if (n === this.n) return base.shape.call(this, n, x, z); return SOLID.includes(this.R[n].g[z * 9 + x]) ? 1 : 0; }
   top(n, c) { const q = this.R[n].g[c]; if (q === '#') return 2.75; if ('-+'.includes(q)) return 3.4; if ('Kkj'.includes(q)) return 2.9; if (SOLID.includes(q)) return 2.4; if (n !== this.n) return 0; const v = this.V[c]; return v === 4 || v === 5 ? 2.3 : v === 6 ? 2.1 : v === 7 ? 2.7 : 0; }
   // --- models
   thing(k, q) { if (q < 2) return tallThing(k, q); k.mat('paint', 0x9fe0ff).box(0, .02, 0, 1.86, 2.06, 1.86, { bev: .16, gloss: 1, glow: .3 }); k.color(0xeafaff); for (const [x, y, z, r] of [[.5, 1.4, .94, .5], [-.4, .7, .94, .3], [.94, .9, .3, .4], [-.94, 1.3, -.3, .45], [.2, 1.1, -.94, .5]]) k.box(x, y - r / 2, z, Math.abs(x) > .9 ? .02 : r * .3, r, Math.abs(z) > .9 ? .02 : r * .3, { bev: 0, glow: .6, rz: Math.abs(z) > .9 ? .5 : 0, rx: Math.abs(x) > .9 ? .5 : 0 }); k.box(0, 2.07, 0, 1.4, .02, 1.4, { bev: 0, glow: .5 }); }
-  slab(k) { k.mat('planks', 0xa8703e).cyl(0, 0, 0, .56, .52, .16, 14); k.mat('paint', C.gold).lathe(0, .05, 0, [[.56, 0], [.6, .05], [.56, .1]], 14, { open: true, gloss: 1 }); } // a bung in the spout
+  slab(k, q) { // what fell in, now a stepping stone. A finished room has boards over all its puddles
+    if (q === 2) return Frozen.prototype.slab.call(this, k); if (q === 1) return Cellar.prototype.slab.call(this, k); for (let i = 0; i < 5; i++) k.mat('planks', i % 2 ? 0xa8703e : 0x96623a).box(-.85 + i * .425, -.4, 0, .41, .39, 2.1, { bev: .03 }); k.mat('planks', 0x7a4a2c); for (const a of [-1, 1]) k.box(0, -.02, a * .82, 2.08, .025, .2, { bev: 0 });
+  }
+  plate(k, i) { k.mat('stone', i ? 0xc8829e : 0x5fa6b6).box(0, -1.1, 0, 2.12, 1.09, 2.12, { bev: .05 }); sign(k, i, 1, -.005, .5); } // the floor of a linked pool
+  // swap a stepping stone for one made of whatever fell in
+  sank(c, q, o) { const old = o.slabs.get(c); if (!old || old.userData.q === q) return; const m = this.mk(k => this.slab(k, q)); m.position.copy(old.position); m.rotation.copy(old.rotation); m.visible = old.visible; m.userData.q = q; o.g.remove(old); old.geometry.dispose(); o.g.add(m); o.slabs.set(c, m); }
+  store() { base.store.call(this); save.quarry.k = this.fell; }
+  load() { this.fell = { ...save.quarry?.k }; base.load.call(this); }
   gate(k, n) { for (let i = 0; i < 6; i++) k.mat('planks', i % 2 ? 0x8a5432 : 0x7a4a2c).box(-.92 + i * .368, .04, 0, .36, 3.04, .22, { vert: true }); k.mat('paint', C.gold).box(0, .4, 0, 2.2, .16, .3, { gloss: .8 }).box(0, 2.62, 0, 2.2, .16, .3, { gloss: .8 }); for (const f of [-1, 1]) { k.push(0, 1.5, f * .15, f < 0 ? Math.PI : 0); if (n === END) k.mat('paint', C.gold).cyl(0, 0, 0, .74, .74, .05, 20, { rx: Math.PI / 2, gloss: 1 }); k.mat('paint', n === END ? 0xb3283a : 0xffd86a); const p = []; for (let i = 0; i <= 9; i++) { const a = -2.6 + i / 9 * 4.1; p.push([Math.sin(a) * .3, .28 + Math.cos(a) * .3, .06]); } k.tube([...p, [.04, -.08, .06], [0, -.26, .06]], .08, 6, { glow: .5 }).sphere(0, -.5, .06, .1, { seg: 7, glow: .5 }); k.pop(); } }
   swing(g, k) { g.m.position.y = k * 3.02; g.m.visible = k < .985; }
   stage() { this.vault(); }
-  dress() { Choir.prototype.dress.call(this); this.wm = [water(0), water(1), null, water(3)]; for (const m of this.wm) if (m) m.uniforms.a.value = 1.45; const box = new THREE.BoxGeometry(1, 1, 1); this.sunM = new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: .42, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }); this.beams = new THREE.InstancedMesh(box, this.sunM, 80); this.beams.frustumCulled = false; this.beams.count = 0; this.beams.renderOrder = 4; this.g.add(this.beams); }
+  dress() { Choir.prototype.dress.call(this); const box = new THREE.BoxGeometry(1, 1, 1); this.sunM = new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: .42, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }); this.beams = new THREE.InstancedMesh(box, this.sunM, 80); this.beams.frustumCulled = false; this.beams.count = 0; this.beams.renderOrder = 4; this.g.add(this.beams); }
   fit(n, o) {
     const R = this.R[n], ry = turned(n) ? Math.PI : 0, put = (m, c, y = 0) => { const [u, v] = this.spot(n, c); m.position.set(u, y, v); m.rotation.y = ry; o.g.add(m); return m; }, find = q => [...R.g].flatMap((c, i) => q.includes(c) ? [i] : []);
-    for (const c of find('ab')) { const m = put(this.mk(k => this.slab(k)), c); m.visible = false; o.slabs.set(c, m); }
+    for (const c of find('abR')) { const m = put(this.mk(k => this.slab(k)), c); m.visible = false; o.slabs.set(c, m); } o.plates = new Map(); for (const c of find('ab')) o.plates.set(c, put(this.mk(k => this.plate(k, 'ab'.indexOf(R.g[c]))), c));
     o.cups = new Map(); for (const c of find('-+')) o.cups.set(c, put(this.mk(k => { const q = R.g[c]; Cellar.prototype.bottle.call(this, k, q === '+', 1.15); k.mat('paint', q === '+' ? 0xff6a4a : 0x4aa8ff).sphere(0, 2.66, 0, .3, { seg: 10, glow: 1 }); }, .1), c, .92));
     const holes = pads(R, 'm'); o.holes = holes.length ? this.mk(k => { for (const [x, z] of holes) { const [u, v] = this.spot(n, z * 9 + x); k.push(u, 0, v); mousehole(k, turned(n)); k.pop(); } }) : null; if (o.holes) o.g.add(o.holes);
     o.glass = R.glass.map(c => put(this.mk(k => { k.mat('paint', C.gold).lathe(0, .98, 0, [[.3, 0], [.34, .1], [.12, .2]], 12, { gloss: 1 }).box(0, 1.08, 0, 1.96, 1.36, .14, { bev: .04, gloss: 1 }); k.color(0xdff4ff); for (const f of [-1, 1]) k.box(0, 1.2, f * .075, 1.72, 1.12, .02, { bev: 0, glow: .55, gloss: 1 }); k.color(C.gold); k.box(0, 2.44, 0, 2.0, .06, .3, { bev: 0, glow: .4 }); }, .05), c)); // flat on to the diagonal: see turnTo
@@ -52,21 +64,13 @@ export class Quarry extends GridRooms {
     o.lever = find('L').map(c => put(this.mk(k => { k.mat('paint', C.gold).beam([0, .7, 0], [.62, 2.2, 0], .14, .14, { gloss: 1 }).sphere(.64, 2.26, 0, .22, { seg: 10, glow: .3, gloss: 1, color: 0xff5a4a }); }, .1), c)); o.la = this.s.y && n === this.n ? 1 : 0;
     o.bell = find('O').map(c => { const m = put(this.mk(k => { k.mat('paint', C.gold).lathe(0, -1.25, 0, [[.62, 0], [.56, .1], [.36, .5], [.28, .86], [.06, 1.0]], 16, { gloss: 1, glow: .12 }).sphere(0, -1.26, 0, .14, { seg: 8 }).cyl(0, -.3, 0, .05, .05, .32, 6); }, .1), c, 2.52); m.userData.c = c; return m; });
     // the line that is set, lit up between the rails, and the cart
-    o.lines = [1, 2].map(e => { const L = R.lines[e]; if (!L) return null; const m = this.mk(k => { k.mat('paint', e === 1 ? 0xff7a4a : 0x5ab8e8); for (let i = 1; i < L.length; i++) { const [a, b] = this.spot(n, L[i - 1]), [c, d] = this.spot(n, L[i]); for (const t of [.3, .7]) { const u = a + (c - a) * t, v = b + (d - b) * t; for (const y of R.g[L[t < .5 ? i - 1 : i]] === 'R' ? [.1, TALL + .04] : [.1]) k.push(u, y, v, Math.atan2(c - a, d - b), Math.PI / 2).prism([[-.22, 0], [.22, 0], [0, .42]], .03, { glow: .9 }).pop(); } } }, 0); o.g.add(m); return m; }); o.cart = R.stops[0] >= 0 && R.lines.some(Boolean) ? this.mk(k => cartKit(k, 0x3f7f86), .15) : null; if (o.cart) o.g.add(o.cart);
-    o.lv = n === this.n ? [this.s.w ? 0 : 1, this.s.w ? 1 : 0] : n < this.n ? [0, 0] : [1, 0]; o.sea = n < this.n ? 0 : 1;
+    o.lines = [1, 2].map(e => { const L = R.lines[e]; if (!L) return null; const m = this.mk(k => { k.mat('paint', e === 1 ? 0xff7a4a : 0x5ab8e8); for (let i = 1; i < L.length; i++) { const [a, b] = this.spot(n, L[i - 1]), [c, d] = this.spot(n, L[i]); for (const t of [.3, .7]) { const u = a + (c - a) * t, v = b + (d - b) * t; k.push(u, .1, v, Math.atan2(c - a, d - b), Math.PI / 2).prism([[-.22, 0], [.22, 0], [0, .42]], .03, { glow: .9 }).pop(); } } }, 0); o.g.add(m); return m; }); o.cart = R.stops[0] >= 0 && R.lines.some(Boolean) ? this.mk(k => cartKit(k, 0x3f7f86), .15) : null; if (o.cart) o.g.add(o.cart);
+    o.lv = n === this.n ? [this.s.w ? 0 : 1, this.s.w ? 1 : 0] : n < this.n ? [0, 0] : [1, 0];
   }
   // mirrors: the angle that sends the light the right way, in the room's own frame
   slope(n, i) { const R = this.R[n], up = (R.g[R.glass[i]] === '/') !== !!((n === this.n ? this.s.m : 0) >> i & 1); return up ? Math.PI / 4 : -Math.PI / 4; }
-  pool(n, o) { // the standing water, with a dry square wherever a spout is bunged up
-    const live = n === this.n, R = this.R[n], key = live ? this.s.f.join() : ''; if (o.wet === key) return; o.wet = key; for (const m of o.water || []) if (m) { o.g.remove(m); m.geometry.dispose(); }
-    o.water = ['a', 'b', null, '~R'].map((q, p) => {
-      const L = q ? [...R.g].flatMap((c, i) => q.includes(c) && !(live && this.s.f.includes(i)) ? [i] : []) : []; if (!L.length) return null; const P = [], K = [], I = [], S = new Set(L), quad = (a, k) => { const i = P.length / 3; for (const q of a) { P.push(...q); K.push(k); } I.push(i, i + 1, i + 2, i, i + 2, i + 3); };
-      for (const c of L) { const [u, v] = this.spot(n, c), h = 1.1; quad([[u - h, 1, v - h], [u - h, 1, v + h], [u + h, 1, v + h], [u + h, 1, v - h]], 0); for (let d = 0; d < 4; d++) { const x = c % 9 + DX[d], z = (c / 9 | 0) + DZ[d]; if (x >= 0 && z >= 0 && x < 9 && z < 8 && S.has(z * 9 + x)) continue; const s = turned(n) ? -1 : 1, a = DX[d] * s * 1.06, b = DZ[d] * s * 1.06, e = DZ[d] ? h : 0, f = DX[d] ? h : 0; quad([[u + a - e, 0, v + b - f], [u + a + e, 0, v + b + f], [u + a + e, 1, v + b + f], [u + a - e, 1, v + b - f]], 1); } }
-      const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); g.setAttribute('k', new THREE.Float32BufferAttribute(K, 1)); g.setIndex(I); const m = new THREE.Mesh(g, this.wm[p]); m.renderOrder = 2; o.g.add(m); return m;
-    });
-  }
   relay(n, o, live) {
-    for (const [c, m] of o.cups) m.visible = live && !this.s.u.includes(c); if (o.holes) o.holes.position.y = live || n > this.n ? 0 : -2.9; this.pool(n, o);
+    for (const [c, m] of o.cups) m.visible = live && !this.s.u.includes(c); if (o.holes) o.holes.position.y = live || n > this.n ? 0 : -2.9; for (const [c, m] of o.slabs) { const q = this.R[n].g[c]; if ('ab'.includes(q)) m.visible = live && this.s.f.includes(c); if (live && this.s.f.includes(c)) this.sank(c, this.fell[c] ?? (/o/.test(this.R[n].g) && !/c/.test(this.R[n].g) ? 2 : 0), o); }
     if (o.cart && !this.riding) { const at = live ? this.s.k : 0, [u, v] = this.spot(n, this.R[n].stops[at]), L = this.R[n].lines[at || 1] || this.R[n].lines[2], i = at ? L.length - 1 : 0, j = at ? i - 1 : 1, [a, b] = this.spot(n, L[i]), [c, d] = this.spot(n, L[j]); o.cart.position.set(u, .02, v); o.cart.rotation.y = Math.atan2(c - a, d - b); }
     if (live) this.ray2();
   }
@@ -76,7 +80,7 @@ export class Quarry extends GridRooms {
   row(...a) { Choir.prototype.row.apply(this, a); }
   look() { super.look(); if (this.built && this.n < END) this.ray2(); }
   // --- doing things
-  use(t, ctl) { const n = this.n; super.use(t, ctl); const m = t.m; if (m?.gone?.length && n === this.n) this.melt = m.gone.slice(); }
+  use(t, ctl) { const n = this.n; const m = t.m, o = this.rooms[n]; if (m && !m.no && m.a === 'push' && m.sunk) { this.fell[m.end] = m.kind; this.sank(m.end, m.kind, o); } for (const c of m && !m.no && m.rose || []) { const q = o.things.get(c)?.userData.kind ?? 0; this.fell[c] = q; this.sank(c, q, o); } super.use(t, ctl); if (m?.gone?.length && n === this.n) this.melt = m.gone.slice(); }
   deed(m, o, g, to, ctl) {
     if (m.a === 'shrink' || m.a === 'grow') { o.cups.get(m.at).visible = false; this.busy = .7; this.ev(m.a); }
     else if (m.a === 'turn') { this.busy = .4; this.ev('mirror'); } else if (m.a === 'points') { this.busy = .35; this.ev('lever'); }
@@ -123,14 +127,14 @@ export class Quarry extends GridRooms {
     const r = this.at.n, n = this.n, here = r === n && r < END, want = here ? SIZE[this.s.x] : 1; this.size = damp(this.size, want, 7, dt); if (Math.abs(this.size - want) < .004) this.size = want;
     if (here && this.s.x === 1 && this.size > .97 && !this.busy && !this.riding && this.s.p === this.R[r].out) this.solved(); else if (here && this.s.p === this.R[r].out && this.s.x !== 1 && this.size !== 1 && !this.nag) { this.nag = 1; this.ev('door'); } if (this.s.p !== this.R[Math.min(n, 7)].out) this.nag = 0;
     if (this.melt && !this.busy) { const o = this.rooms[n]; for (const c of this.melt) { const g = o?.things.get(c); if (!g) continue; o.things.delete(c); this.ev('melt', this.world(...this.spot(n, c), .9)); const s = g.position.clone(); this.tw.push({ o: g, from: s, to: s.clone().setY(-.1), t: 0, dur: .7, step: e => g.scale.set(1 + e * .25, Math.max(.02, 1 - e), 1 + e * .25), done: () => o.g.remove(g) }); } this.melt = null; }
-    for (const q of this.queue) { q.t -= dt; if (q.t <= 0) { this.ev('note', q.q); if (q.lit !== undefined) this.lit = q.lit; q.done = 1; } } this.demo = Math.max(0, (this.demo || 0) - dt); this.queue = this.queue.filter(q => !q.done); for (const m of this.wm) if (m) m.uniforms.t.value = t;
+    for (const q of this.queue) { q.t -= dt; if (q.t <= 0) { this.ev('note', q.q); if (q.lit !== undefined) this.lit = q.lit; q.done = 1; } } this.demo = Math.max(0, (this.demo || 0) - dt); this.queue = this.queue.filter(q => !q.done);
     this.beams.visible = here || this.room === n - 1 && n < END; this.sunM.opacity = .4 + Math.sin(t * 2.4) * .05; this.nn = 0; const size = this.sky ? .62 : .36;
     this.rooms.forEach((o, i) => {
       if (!o?.g.visible) return; const live = i === n, R = this.R[i], old = i < n; for (const m of o.cups.values()) m.rotation.y = t * .7 + (turned(i) ? 3 : 0); if (o.holes && old) o.holes.position.y = damp(o.holes.position.y, -2.9, 2, dt);
       for (const b of o.bars) { const up = old || live && (b.userData.sun ? this.V.up : this.V.song) ? 1 : 0; b.userData.up = damp(b.userData.up, up, 5, dt); b.position.y = -2.65 * b.userData.up; }
       R.glass.forEach((c, j) => { if (live) { const w = this.slope(i, j); o.ga[j] = damp(o.ga[j], w, 9, dt); } o.glass[j].rotation.y = o.ga[j]; }); R.stones.forEach((c, j) => { const on = old || live && this.V.lit.has(c); o.stones[j].l.visible = on; o.stones[j].m.visible = !on; if (on) o.stones[j].l.scale.setScalar(1 + Math.sin(t * 4) * .03); });
       o.la = damp(o.la, live && this.s.y ? 1 : 0, 9, dt); for (const m of o.lever) m.rotation.y = (turned(i) ? Math.PI : 0) + o.la * Math.PI; o.lines.forEach((m, e) => { if (m) m.visible = live && (!o.lines[0] || !o.lines[1] || (this.s.y ? 1 : 0) === e); }); for (const m of o.bell) m.rotation.x = Math.sin(t * 9) * .3 * Math.max(0, (this.dong = Math.max(0, (this.dong || 0) - dt * .5)));
-      const w = live ? this.s.w : 0; [w ? 0 : 1, w ? 1 : 0].forEach((h, q) => { o.lv[q] = damp(o.lv[q], old ? 0 : h, 3.4, dt); const m = o.water[q]; if (m) { m.visible = o.lv[q] > .02; m.scale.y = Math.max(.01, o.lv[q] * TALL); } }); o.sea = damp(o.sea, old ? 0 : 1, 3, dt); const m = o.water[3]; if (m) { m.visible = o.sea > .02; m.scale.y = Math.max(.01, o.sea * TALL); }
+      const w = live ? this.s.w : 0; [w ? 0 : 1, w ? 1 : 0].forEach((h, q) => { o.lv[q] = damp(o.lv[q], old ? 0 : h, 3.4, dt); }); for (const [c, m] of o.plates) m.position.y = live && this.s.f.includes(c) ? -DEEP : -DEEP * (o.lv[R.g[c] === 'a' ? 0 : 1] < .004 ? 0 : o.lv[R.g[c] === 'a' ? 0 : 1]); // as one floor comes up its partner goes down, and the water with it
       if (i > n || !o.bell.length && !R.want) return; for (const b of o.bell) { const [u, v] = this.spot(i, b.userData.c); this.row(R.tune, u, this.sky ? 2.95 : 3.15, v, size); } for (const b of o.bars) if (!b.userData.sun) { const [u, v] = this.spot(i, b.userData.c); this.row(R.want, u, this.sky ? 2.95 : 3.35, v, size * 1.1, live && !this.V.song ? k => this.demo ? k === this.lit ? 1 : .3 : .85 : 1, this.sky && b.userData.c % 9 === 8 ? Math.min(0, 1 - R.want.length * .37) : 0); }
     });
     if (here && this.s.t) this.row(this.s.t, this.u, p.y - this.F + 2.3 * this.size + .25, this.v, (this.sky ? .55 : .26) * (this.sky ? 1 : Math.max(.5, this.size))); // the tune she is humming goes along with her
