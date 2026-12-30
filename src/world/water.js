@@ -1,7 +1,9 @@
 // Sea, swamp, river and pools. One wave function is shared by the shader, the boat and swimmers.
 import * as THREE from 'three';
 import { U } from './materials.js';
-import { X0, Z0, NX, NZ, STEP, POOLS } from './layout.js';
+import { X0, Z0, NX, NZ, STEP, POOLS, GRIDS } from './layout.js';
+// Some dungeons are entered down stairs that pass below the level of the sea. There is no water inside, so the sea leaves a gap between their walls
+const DRY = GRIDS.filter(G => G.y > 0 && G.drop > G.y).map(G => { const k = G.run / G.drop, c = Math.cos(G.rot), n = Math.sin(G.rot), f = v => v.toFixed(4), a = 3 + G.y * k; return `{ vec2 e = vW.xz - vec2( ${f(G.x)}, ${f(G.z)} ); float u = e.x * ${f(c)} - e.y * ${f(n)}, v = e.x * ${f(n)} + e.y * ${f(c)}; if ( uPool < .5 && abs( v ) < 1.8 && u > ${f(a - 2)} && u < ${f(a + 3.5 * k + .15)} ) discard; }`; }).join(' ');
 const W = [[.8, .6, .055, 1.05, .2], [-.45, .89, .09, 1.35, .12], [.98, -.2, .17, 1.9, .055]]; // dir x, dir z, freq, speed, amp
 export let sea = { chop: 1 };
 export function waveHeight(x, z, t, depth) { const a = Math.min(1, Math.max(0, (depth - .3) / 7)) * sea.chop + .12; let y = 0; for (const w of W) y += Math.sin((x * w[0] + z * w[1]) * w[2] * 1.6 + t * w[3]) * w[4]; return y * a; }
@@ -12,6 +14,7 @@ void main() { vec4 w = modelMatrix * vec4( position, 1. ); float d = w.y - ht( w
   vW = w.xyz; vD = d; gl_Position = projectionMatrix * viewMatrix * w; }`;
 const FRAG = `precision highp float; varying vec3 vW; varying float vD; uniform float uTime, uNight, uPool, uFar, uUnder; uniform vec3 uSun, uSunC, uSky, uFogC, uZen; uniform sampler2D uNoise, uHeight, uMat1;
 void main() {
+  ${DRY}
   vec2 q = ( ( vW.xz - vec2( ${X0.toFixed(1)}, ${Z0.toFixed(1)} ) ) / ${STEP.toFixed(1)} + .5 ) / vec2( ${NX.toFixed(1)}, ${NZ.toFixed(1)} ); bool inside = q.x > 0. && q.y > 0. && q.x < 1. && q.y < 1.;
   float base = inside ? texture2D( uHeight, q ).r : -34.; float d = max( 0., ( uPool > .5 ? vW.y : 0. ) - base ), mud = inside && uPool < .5 ? texture2D( uMat1, q ).z : 0.; mud *= smoothstep( -4.5, -2., base );
   vec3 V = cameraPosition - vW; float dist = length( V ); V /= dist; float near = exp( - dist * .006 );

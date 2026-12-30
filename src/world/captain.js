@@ -35,7 +35,7 @@ export class Captain {
   // a stone portrait, twelve metres across, hollow where the stairs go down
   face(k) {
     const S = 0xa9b4b2, D = 0x93a0a2; k.mat('stone', S); for (const a of [-1, 1]) { k.box(a * 4.35, -1, -.2, 3.9, 6.6, 11.2, { bev: .5, ao: .2, vary: .06 }).sphere(a * 4.3, 4.4, 4.2, 1.9, { s: [1, .85, .8], seg: 12 }); k.sphere(a * 6.5, 8, -.4, 1.35, { s: [.45, 1.25, 1], seg: 10 }); k.color(D).sphere(a * 6.85, 7.95, -.2, .8, { s: [.35, 1.2, .9], seg: 9 }); k.color(S); }
-    k.box(0, 4.35, -.3, 12.3, 8.6, 11, { bev: .7, ao: 0, vary: .06 }); k.box(0, 4.3, -5.4, 11.6, 5, .9, { bev: .2 }); // the back of his head
+    k.box(0, 4.35, -.3, 12.3, 8.6, 11, { bev: .7, ao: 0, vary: .06 }); k.box(0, -.3, -5.4, 11.6, 9.6, .9, { bev: .2 }); // the back of his head, down to the ground to hide the stairs
     k.mat('stone', 0xb8c0ba).box(0, 5.3, 5.7, 1.9, 1.3, 2.1, { bev: .5 }).push(0, 6.1, 5.2, 0, -.2).box(0, 0, .3, 1.35, 4.1, 1.5, { taper: .72, bev: .4 }).pop(); for (const a of [-1, 1]) k.sphere(a * .85, 5.8, 5.9, .62, { seg: 9 });
     k.mat('paint', 0x3c4650); for (const a of [-1, 1]) k.sphere(a * 2.75, 9.1, 5.1, 1.35, { s: [1.1, .95, .3], seg: 14 }); // eye sockets
     k.mat('paint', 0x16121c); k.box(0, 4.42, 1.6, 4.4, .1, 6, { bev: 0 });
