@@ -20,6 +20,20 @@ const G = GRIDS.find(g => g.id === 'quarry'), SIZE = [.34, 1, 1.85], BEAM = 1.38
 // the locks on the great chest, from left to right, and the order the rhyme asks for
 export const LOCKS = ['tide', 'sun', 'witch', 'mine', 'ice', 'song'], ORDER = ['sun', 'ice', 'tide', 'mine', 'song', 'witch'], CHEST = [CU - 3.2, CV], RHYME = [CU + 1.2, CV - 3.4];
 const lockAt = i => [CHEST[0] + 2.0, CHEST[1] - (i - 2.5) * .98], base = GridRooms.prototype;
+// clear, slowly rippling water: the bottom shows through it, light plays over it, and it laps at the stones round the edge
+const LEVEL = -.52, water = (c, d, a) => new THREE.ShaderMaterial({ transparent: true, depthWrite: false, uniforms: { c: { value: new THREE.Color(c) }, d: { value: new THREE.Color(d) }, a: { value: a }, t: { value: 0 } },
+  vertexShader: 'attribute vec4 e; varying vec3 w; varying vec2 q; varying vec4 k; void main() { vec4 p = modelMatrix * vec4( position, 1. ); w = p.xyz; q = uv; k = e; gl_Position = projectionMatrix * viewMatrix * p; }',
+  fragmentShader: `uniform vec3 c, d; uniform float a, t; varying vec3 w; varying vec2 q; varying vec4 k;
+void main() {
+  vec2 p = w.xz * 2.1; p += .55 * vec2( sin( p.y * .9 + t * .55 ), cos( p.x * 1.1 - t * .48 ) ); p += .3 * vec2( sin( p.y * 2.1 - t * .8 ), cos( p.x * 1.9 + t * .7 ) );
+  float n = sin( p.x * 1.3 ) * sin( p.y * 1.5 ), net = 1. - smoothstep( .0, .16, abs( n ) ), big = .5 + .5 * sin( w.x * 1.1 + t * .4 + sin( w.z * 1.4 - t * .3 ) );
+  vec3 v = normalize( cameraPosition - w ), N = normalize( vec3( cos( p.x * 1.3 ) * .22, 1., cos( p.y * 1.5 ) * .22 ) ); float f = pow( 1. - max( dot( N, v ), 0. ), 3. ), g = pow( max( dot( N, normalize( v + vec3( .35, .8, .25 ) ) ), 0. ), 90. );
+  vec4 s = mix( vec4( 9. ), vec4( q.y, 1. - q.x, 1. - q.y, q.x ), step( .5, k ) ); float m = min( min( s.x, s.y ), min( s.z, s.w ) ) - .038, lap = .034 + .012 * sin( t * 1.1 + p.x * 1.7 + p.y * 1.3 );
+  float foam = smoothstep( lap + .012, lap, m ) * .5, shade = smoothstep( .3, .0, m );
+  vec3 o = mix( d, c, big * .55 + .25 ); o = mix( o, d, shade * .45 ); o += c * net * .4 + vec3( net * .04 ); o = mix( o, mix( c, vec3( 1. ), .35 ), f * .4 ); o += g * .2; o = mix( o, mix( c, vec3( 1. ), .45 ), foam );
+  gl_FragColor = vec4( o, clamp( a + net * .1 + f * .2 + g * .12 + foam, 0., .96 ) );
+  #include <colorspace_fragment>
+}` });
 export class Quarry extends GridRooms {
   constructor(scene, phys, mats, ev) { super(scene, phys, mats, ev, G, RIDDLES, 'quarry'); this.queue = []; this.hop = new Map(); this.done = []; this.lid = this.won ? 1 : 0; }
   get shade() { return 0x0c0a12; } get home() { return this.s.x; } get glide() { return .24; }
@@ -35,16 +49,22 @@ export class Quarry extends GridRooms {
   // the pools are puddles in the floor. Nobody walks into one, except a giant, who wades
   ground(n, u, v) {
     const a = place(G, u, v); if (a.n !== n) return null; const x = Math.round(a.x), z = Math.round(a.z), at = (i, j) => i < 0 || j < 0 || i > 8 || j > 7 ? '#' : this.R[n].g[j * 9 + i]; if (!'~Rab'.includes(at(x, z))) return null; const wet = (i, j) => n === this.n && '~Rab'.includes(at(i, j)) && this.V[j * 9 + i] === 2; if (!wet(x, z)) return this.F;
-    let e = 1; for (let d = 0; d < 4; d++) if (!wet(x + DX[d], z + DZ[d])) e = Math.min(e, .5 - (a.x - x) * DX[d] - (a.z - z) * DZ[d]); return this.F - .55 * clamp((e - .3) / .18);
+    let e = 1; for (let d = 0; d < 4; d++) if (!wet(x + DX[d], z + DZ[d])) e = Math.min(e, .5 - (a.x - x) * DX[d] - (a.z - z) * DZ[d]); return this.F - .95 * clamp((e - .3) / .19);
   }
   shape(n, x, z) { if (x < 0 || z < 0 || x > 8 || z > 7) return 0; if (n === this.n) return base.shape.call(this, n, x, z); return SOLID.includes(this.R[n].g[z * 9 + x]) ? 1 : 0; }
   top(n, c) { const q = this.R[n].g[c]; if (q === '#') return 2.75; if ('-+'.includes(q)) return 3.4; if ('Kkj'.includes(q)) return 2.9; if (SOLID.includes(q)) return 2.4; if (n !== this.n) return 0; const v = this.V[c]; return v === 4 || v === 5 ? 2.3 : v === 6 ? 2.1 : v === 7 ? 2.7 : 0; }
   // --- models
   thing(k, q) { if (q < 2) return tallThing(k, q); k.mat('paint', 0x9fe0ff).box(0, .02, 0, 1.86, 2.06, 1.86, { bev: .16, gloss: 1, glow: .3 }); k.color(0xeafaff); for (const [x, y, z, r] of [[.5, 1.4, .94, .5], [-.4, .7, .94, .3], [.94, .9, .3, .4], [-.94, 1.3, -.3, .45], [.2, 1.1, -.94, .5]]) k.box(x, y - r / 2, z, Math.abs(x) > .9 ? .02 : r * .3, r, Math.abs(z) > .9 ? .02 : r * .3, { bev: 0, glow: .6, rz: Math.abs(z) > .9 ? .5 : 0, rx: Math.abs(x) > .9 ? .5 : 0 }); k.box(0, 2.07, 0, 1.4, .02, 1.4, { bev: 0, glow: .5 }); }
   slab(k, q) { // what fell in, now a stepping stone. A finished room has boards over all its puddles
-    if (q === 2) return Frozen.prototype.slab.call(this, k); if (q === 1) return Cellar.prototype.slab.call(this, k); for (let i = 0; i < 5; i++) k.mat('planks', i % 2 ? 0xa8703e : 0x96623a).box(-.85 + i * .425, -.4, 0, .41, .39, 2.1, { bev: .03 }); k.mat('planks', 0x7a4a2c); for (const a of [-1, 1]) k.box(0, -.02, a * .82, 2.08, .025, .2, { bev: 0 });
+    k.mat('paint', q === 2 ? 0x8accec : q === 1 ? 0x8a7c98 : 0x6a4630).box(0, -1.1, 0, 2.0, .72, 2.0, { bev: 0 }); if (q === 2) return Frozen.prototype.slab.call(this, k); if (q === 1) return Cellar.prototype.slab.call(this, k); for (let i = 0; i < 5; i++) k.mat('planks', i % 2 ? 0xa8703e : 0x96623a).box(-.85 + i * .425, -.4, 0, .41, .39, 2.1, { bev: .03 }); k.mat('planks', 0x7a4a2c); for (const a of [-1, 1]) k.box(0, -.02, a * .82, 2.08, .025, .2, { bev: 0 });
   }
-  plate(k, i) { k.mat('stone', i ? 0xc8829e : 0x5fa6b6).box(0, -1.1, 0, 2.12, 1.09, 2.12, { bev: .05 }); sign(k, i, 1, -.005, .5); } // the floor of a linked pool
+  plate(k, i) { k.mat('stone', i ? 0xc8829e : 0x5fa6b6).box(0, -1.1, 0, 2.08, 1.06, 2.08, { bev: .03 }); sign(k, i, 1, -.012, .5); } // the floor of a linked pool
+  pools(n, o) { // the water in a room, a flat sheet for each kind of pool, each square knowing which of its sides are banks
+    const R = this.R[n], s = turned(n) ? -1 : 1; ['a', 'b', '~R'].forEach((q, i) => {
+      const P = [], U = [], E = [], I = [], is = (x, z) => x >= 0 && z >= 0 && x < 9 && z < 8 && q.includes(R.g[z * 9 + x]); [...R.g].forEach((g, c) => { if (!q.includes(g)) return; const [u, v] = this.spot(n, c), x = c % 9, z = c / 9 | 0, j = P.length / 3, e = [is(x, z - 1), is(x + 1, z), is(x, z + 1), is(x - 1, z)].map(w => w ? 0 : 1); for (const [a, b] of [[0, 0], [0, 1], [1, 1], [1, 0]]) { P.push(u + (a * 2.2 - 1.1) * s, LEVEL, v + (b * 2.2 - 1.1) * s); U.push(a, b); E.push(...e); } I.push(j, j + 1, j + 2, j, j + 2, j + 3); }); if (!I.length) return;
+      const f = new THREE.BufferGeometry(); f.setAttribute('position', new THREE.Float32BufferAttribute(P, 3)); f.setAttribute('uv', new THREE.Float32BufferAttribute(U, 2)); f.setAttribute('e', new THREE.Float32BufferAttribute(E, 4)); f.setIndex(I); const m = new THREE.Mesh(f, this.wm[i]); m.renderOrder = 2; o.g.add(m);
+    });
+  }
   // swap a stepping stone for one made of whatever fell in
   sank(c, q, o) { const old = o.slabs.get(c); if (!old || old.userData.q === q) return; const m = this.mk(k => this.slab(k, q)); m.position.copy(old.position); m.rotation.copy(old.rotation); m.visible = old.visible; m.userData.q = q; o.g.remove(old); old.geometry.dispose(); o.g.add(m); o.slabs.set(c, m); }
   store() { base.store.call(this); save.quarry.k = this.fell; }
@@ -52,10 +72,10 @@ export class Quarry extends GridRooms {
   gate(k, n) { for (let i = 0; i < 6; i++) k.mat('planks', i % 2 ? 0x8a5432 : 0x7a4a2c).box(-.92 + i * .368, .04, 0, .36, 3.04, .22, { vert: true }); k.mat('paint', C.gold).box(0, .4, 0, 2.2, .16, .3, { gloss: .8 }).box(0, 2.62, 0, 2.2, .16, .3, { gloss: .8 }); for (const f of [-1, 1]) { k.push(0, 1.5, f * .15, f < 0 ? Math.PI : 0); if (n === END) k.mat('paint', C.gold).cyl(0, 0, 0, .74, .74, .05, 20, { rx: Math.PI / 2, gloss: 1 }); k.mat('paint', n === END ? 0xb3283a : 0xffd86a); const p = []; for (let i = 0; i <= 9; i++) { const a = -2.6 + i / 9 * 4.1; p.push([Math.sin(a) * .3, .28 + Math.cos(a) * .3, .06]); } k.tube([...p, [.04, -.08, .06], [0, -.26, .06]], .08, 6, { glow: .5 }).sphere(0, -.5, .06, .1, { seg: 7, glow: .5 }); k.pop(); } }
   swing(g, k) { g.m.position.y = k * 3.02; g.m.visible = k < .985; }
   stage() { this.vault(); }
-  dress() { Choir.prototype.dress.call(this); const box = new THREE.BoxGeometry(1, 1, 1); this.sunM = new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: .42, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }); this.beams = new THREE.InstancedMesh(box, this.sunM, 80); this.beams.frustumCulled = false; this.beams.count = 0; this.beams.renderOrder = 4; this.g.add(this.beams); }
+  dress() { Choir.prototype.dress.call(this); this.wm = [water(0x22b4e0, 0x0a5c98, .62), water(0xf0589c, 0x961c5c, .62), water(0x46a052, 0x1a5a34, .78)]; const box = new THREE.BoxGeometry(1, 1, 1); this.sunM = new THREE.MeshBasicMaterial({ color: 0xffd76a, transparent: true, opacity: .42, blending: THREE.AdditiveBlending, depthWrite: false, toneMapped: false, fog: false }); this.beams = new THREE.InstancedMesh(box, this.sunM, 80); this.beams.frustumCulled = false; this.beams.count = 0; this.beams.renderOrder = 4; this.g.add(this.beams); }
   fit(n, o) {
     const R = this.R[n], ry = turned(n) ? Math.PI : 0, put = (m, c, y = 0) => { const [u, v] = this.spot(n, c); m.position.set(u, y, v); m.rotation.y = ry; o.g.add(m); return m; }, find = q => [...R.g].flatMap((c, i) => q.includes(c) ? [i] : []);
-    for (const c of find('abR')) { const m = put(this.mk(k => this.slab(k)), c); m.visible = false; o.slabs.set(c, m); } o.plates = new Map(); for (const c of find('ab')) o.plates.set(c, put(this.mk(k => this.plate(k, 'ab'.indexOf(R.g[c]))), c));
+    for (const c of find('abR')) { const m = put(this.mk(k => this.slab(k)), c); m.visible = false; o.slabs.set(c, m); } this.pools(n, o); o.plates = new Map(); for (const c of find('ab')) o.plates.set(c, put(this.mk(k => this.plate(k, 'ab'.indexOf(R.g[c]))), c));
     o.cups = new Map(); for (const c of find('-+')) o.cups.set(c, put(this.mk(k => { const q = R.g[c]; Cellar.prototype.bottle.call(this, k, q === '+', 1.15); k.mat('paint', q === '+' ? 0xff6a4a : 0x4aa8ff).sphere(0, 2.66, 0, .3, { seg: 10, glow: 1 }); }, .1), c, .92));
     const holes = pads(R, 'm'); o.holes = holes.length ? this.mk(k => { for (const [x, z] of holes) { const [u, v] = this.spot(n, z * 9 + x); k.push(u, 0, v); mousehole(k, turned(n)); k.pop(); } }) : null; if (o.holes) o.g.add(o.holes);
     o.glass = R.glass.map(c => put(this.mk(k => { k.mat('paint', C.gold).lathe(0, .98, 0, [[.3, 0], [.34, .1], [.12, .2]], 12, { gloss: 1 }).box(0, 1.08, 0, 1.96, 1.36, .14, { bev: .04, gloss: 1 }); k.color(0xdff4ff); for (const f of [-1, 1]) k.box(0, 1.2, f * .075, 1.72, 1.12, .02, { bev: 0, glow: .55, gloss: 1 }); k.color(C.gold); k.box(0, 2.44, 0, 2.0, .06, .3, { bev: 0, glow: .4 }); }, .05), c)); // flat on to the diagonal: see turnTo
@@ -128,7 +148,7 @@ export class Quarry extends GridRooms {
     if (here && this.s.x === 1 && this.size > .97 && !this.busy && !this.riding && this.s.p === this.R[r].out) this.solved(); else if (here && this.s.p === this.R[r].out && this.s.x !== 1 && this.size !== 1 && !this.nag) { this.nag = 1; this.ev('door'); } if (this.s.p !== this.R[Math.min(n, 7)].out) this.nag = 0;
     if (this.melt && !this.busy) { const o = this.rooms[n]; for (const c of this.melt) { const g = o?.things.get(c); if (!g) continue; o.things.delete(c); this.ev('melt', this.world(...this.spot(n, c), .9)); const s = g.position.clone(); this.tw.push({ o: g, from: s, to: s.clone().setY(-.1), t: 0, dur: .7, step: e => g.scale.set(1 + e * .25, Math.max(.02, 1 - e), 1 + e * .25), done: () => o.g.remove(g) }); } this.melt = null; }
     for (const q of this.queue) { q.t -= dt; if (q.t <= 0) { this.ev('note', q.q); if (q.lit !== undefined) this.lit = q.lit; q.done = 1; } } this.demo = Math.max(0, (this.demo || 0) - dt); this.queue = this.queue.filter(q => !q.done);
-    this.beams.visible = here || this.room === n - 1 && n < END; this.sunM.opacity = .4 + Math.sin(t * 2.4) * .05; this.nn = 0; const size = this.sky ? .62 : .36;
+    for (const m of this.wm) m.uniforms.t.value = t; this.beams.visible = here || this.room === n - 1 && n < END; this.sunM.opacity = .4 + Math.sin(t * 2.4) * .05; this.nn = 0; const size = this.sky ? .62 : .36;
     this.rooms.forEach((o, i) => {
       if (!o?.g.visible) return; const live = i === n, R = this.R[i], old = i < n; for (const m of o.cups.values()) m.rotation.y = t * .7 + (turned(i) ? 3 : 0); if (o.holes && old) o.holes.position.y = damp(o.holes.position.y, -2.9, 2, dt);
       for (const b of o.bars) { const up = old || live && (b.userData.sun ? this.V.up : this.V.song) ? 1 : 0; b.userData.up = damp(b.userData.up, up, 5, dt); b.position.y = -2.65 * b.userData.up; }
