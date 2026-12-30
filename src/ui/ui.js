@@ -3,7 +3,7 @@ import { PIRATE, PIECES, NOTES, KEEPS } from '../world/story.js';
 import { settings, save, persist, QUALITY } from '../core/settings.js';
 const $ = s => document.querySelector(s), NOTE = { high: 'Longest views, thickest jungle, sharpest shadows. Best for a PC or a recent iPad Pro or Air.', medium: 'Shorter views and lighter plants and shadows. A good fit for most iPads.', low: 'Closer views and no moving shadows. For older iPads and laptops.' };
 export class UI {
-  constructor() { this.h = {}; this.stack = []; this.stick = $('#stick'); this.knob = $('#knob'); this.buttons = [[$('#b-jump'), 'jump'], [$('#b-act'), 'action'], [$('#b-down'), 'down'], [$('#b-run'), 'sprint'], [$('#b-spy'), 'spy'], [$('#b-undo'), 'undo'], [$('#b-again'), 'again'], [$('#prompt'), 'action'], [$('#talk'), 'action']]; this.pins(); $('#total').textContent = LANDMARKS.filter(l => !l.secret).length; this.count(); this.bind(); }
+  constructor() { this.h = {}; this.stack = []; this.stick = $('#stick'); this.knob = $('#knob'); this.buttons = [[$('#b-jump'), 'jump'], [$('#b-act'), 'action'], [$('#b-down'), 'down'], [$('#b-run'), 'sprint'], [$('#b-spy'), 'spy'], [$('#b-undo'), 'undo'], [$('#b-again'), 'again'], [$('#b-hear'), 'hear'], [$('#prompt'), 'action'], [$('#talk'), 'action']]; this.pins(); $('#total').textContent = LANDMARKS.filter(l => !l.secret).length; this.count(); this.bind(); }
   on(n, f) { this.h[n] = f; } fire(n, ...a) { this.h[n]?.(...a); }
   progress(v, t) { $('#load .bar span').style.transform = `scaleX(${v})`; if (t) $('#load-t').textContent = t; }
   ready() { document.body.classList.remove('loading'); $('#load').hidden = true; $('#title-nav').hidden = false; $('#play').focus({ preventScroll: true }); }
@@ -45,12 +45,12 @@ export class UI {
   count() { $('#found').textContent = LANDMARKS.filter(l => !l.secret && save.found.includes(l.id)).length; const n = this.chests?.count || 0; $('#loot').hidden = !n; $('#loot').textContent = n ? `${n} / ${this.chests.total} treasures` : ''; }
   say(m) { const b = $('#say'); b.textContent = m; b.classList.toggle('on', !!m); } // someone speaking while we watch
   talk(name, text, more) { const b = $('#talk'); b.classList.toggle('on', !!name); if (!name) return; b.querySelector('strong').textContent = name; b.querySelector('p').textContent = text; b.querySelector('span').textContent = (document.body.classList.contains('touch') ? 'Tap' : 'Press E') + (more ? ' to hear more' : ' to say goodbye'); }
-  act(n) { if (n === this.an) return; this.an = n; $('#b-act use').setAttribute('href', '#i-' + n); $('#b-act').setAttribute('aria-label', { turn: 'Turn, push or take', cart: 'Ride the cart', talk: 'Talk', door: 'Open or close door', chest: 'Open the chest', boat: 'Board or leave boat' }[n]); }
+  act(n) { if (n === this.an) return; this.an = n; $('#b-act use').setAttribute('href', '#i-' + n); $('#b-act').setAttribute('aria-label', { turn: 'Turn, push or take', note: 'Hear the song', cart: 'Ride the cart', talk: 'Talk', door: 'Open or close door', chest: 'Open the chest', boat: 'Board or leave boat' }[n]); }
   banner(small, big, t = 3800) { const b = $('#banner'); b.querySelector('small').textContent = small; b.querySelector('strong').textContent = big; b.classList.add('on'); clearTimeout(this.bt); this.bt = setTimeout(() => b.classList.remove('on'), t); }
   hint(m, t = 5000) { const b = $('#hint'); b.textContent = m; b.classList.add('on'); clearTimeout(this.ht); this.ht = setTimeout(() => b.classList.remove('on'), t); }
   prompt(m) { if (m === this.pm) return; this.pm = m; const b = $('#prompt'); if (m) { b.textContent = m; b.classList.toggle('keep', m.endsWith('start again')); } b.classList.toggle('on', !!m); }
   pad(act, down, label) { $('#b-act').classList.toggle('show', act); $('#b-down').classList.toggle('show', down); if (label !== this.jl) $('#jump-l').textContent = this.jl = label; }
-  tools(v) { if (v !== this.tv) { this.tv = v; $('#tools').hidden = !v; } }
+  tools(v, h) { const k = v + '/' + h; if (k === this.tv) return; this.tv = k; $('#tools').hidden = !v && !h; $('#b-undo').hidden = $('#b-again').hidden = !v; $('#b-hear').hidden = !h; }
   fps(t) { const f = $('#fps'); f.hidden = !t; if (t) f.textContent = t; }
   fade(v) { $('#fade').classList.toggle('on', v); } spy(v) { $('#spy').classList.toggle('on', v); }
 }

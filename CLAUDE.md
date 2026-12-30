@@ -19,6 +19,7 @@ The mirror temple was judged "good difficulty", after two harder rooms were adde
 ## How puzzle rooms should look
 - Griselda's cellar went back to its first, simple look: low stone blocks with clutter on top, plain bright water. A busier version (tall furniture, frames round the potions, weeds over the water, shelves round the walls) was judged distracting.
 - Put detail into the surface of things (separate stones, crate boards, book spines, spots on toadstools), never around or over a puzzle. Water stays plain. Low obstacles that cannot be jumped are fine.
+- Any song the player has to match can be heard first ("Hear the song"), and songs play gently and unhurried.
 
 ## Music
 Every area uses Lyria 3.5 with a screenshot of the place as the mood (`tools/music/places`) and the `drift` rules: soft held chords, no pattern, no percussion. The cove was approved in this style ("that's better music, replace the rest"). Tracks are three minutes at most; make four takes, keep the calmest (few attacks, small loudness swing) that also loops cleanly, at about -20 LUFS. Needs the Gemini key. One track per area, matched to its theme. It must be background: light, laid back, no lead melody, three soft instruments at most (the `calm` prompt rules). Busy or tuneful tracks were rejected as distracting.

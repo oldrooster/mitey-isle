@@ -64,6 +64,7 @@ export class GridRooms {
   solved() { const n = this.n; this.n++; this.past = []; this.idle = this.told = 0; this.tip = null; this.sky = false; this.lay(n); for (const m of this.rooms[n].slabs.values()) this.move(m, m.position.clone(), .8, null, m.position.clone().setY(-1)); this.s = this.fresh(); this.look(); this.store(); this.ev('solved', n); }
   // --- hints
   ask() { this.asked++; if (this.told < 3 || this.n >= END) return; try { this.wk ||= Object.assign(new Worker(new URL('./gridhint.js', import.meta.url), { type: 'module' }), { onmessage: e => { if (e.data.id !== this.asked) return; this.tip = e.data; if (e.data.len === -1) this.ev('stuck'); } }); this.wk.postMessage({ id: this.asked, kind: this.key, n: this.n, s: this.s }); } catch { /* hints are a luxury */ } }
+  hears() { return false; } // is there a song here to listen to?
   // --- looking down from above
   spy() { if (this.room >= 0 && this.room < END) { this.sky = !this.sky; this.ev('sky', this.sky); return true; } return false; }
   upYaw() { return this.G.rot + (turned(this.room) ? 0 : Math.PI); }
