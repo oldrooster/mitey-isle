@@ -15,7 +15,7 @@ The mirror temple was judged "good difficulty", after two harder rooms were adde
 - Hard means thinking ahead: controls that are linked, order that matters. Never fast reflexes, never punishment. Nobody gets hurt and nothing is lost by trying.
 - Biscuit helps at 60, 120 and 180 seconds without progress: two spoken hints, then a sparkle on the next thing to change. That is the "Some" setting, and the default. Players can choose Lots, Some, Few or None in Settings (`HINTS` in `settings.js`); every puzzle must time its hints with `nudge()` so that the setting works there too.
 - Things should come from the world (light is caught by a lens, a cart is ridden), not appear from nowhere, and the player does the fun part by hand.
-- No spoilers: menus never name a puzzle until it has been finished once.
+- No spoilers: menus never name a puzzle until it has been finished once. One that is only partly done can be started again from the Puzzles menu, under the name of its place on the map.
 
 ## How puzzle rooms should look
 - Griselda's cellar went back to its first, simple look: low stone blocks with clutter on top, plain bright water. A busier version (tall furniture, frames round the potions, weeds over the water, shelves round the walls) was judged distracting.

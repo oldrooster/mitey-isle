@@ -232,14 +232,14 @@ function captainEvent(n, v) {
 }
 // start a puzzle from the very beginning: from the menu, the temple gong or the station bell
 const status = (n, max, won, begun) => won ? 'Solved' : !begun ? 'Ready to play again' : n >= max ? 'Every room solved, map piece waiting' : `${n} of ${max} rooms solved`;
-ui.puz = () => [ // only the ones finished at least once: a name in the list would give a secret away
+ui.puz = () => [ // the ones finished at least once, and any under way. A puzzle not finished yet goes by the name of the place, as on the map: its own name would give a secret away
   { id: 'deserttemple', piece: 'sun', name: "The Sun King's Mirrors", begun: temple.lock || temple.n > 0 || temple.st.some((v, i) => v !== ITEMS[i].s), status: status(Math.max(0, temple.n - 1), LAST - 1, temple.won, temple.n > 0 || temple.lock) },
   { id: 'railway', piece: 'mine', name: 'The Runaway Railway', begun: rail.touched(), status: status(rail.n, YARDS.length, rail.won, rail.touched()) },
   { id: 'frozen', piece: 'ice', name: 'The Frozen Observatory', begun: frozen.touched(), status: status(frozen.n, END, frozen.won, frozen.touched()) },
   { id: 'cellar', piece: 'witch', name: "Griselda's Potions", begun: cellar.touched(), status: status(cellar.n, END, cellar.won, cellar.touched()) },
   { id: 'choir', piece: 'song', name: 'The Singing Pyramid', begun: choir.touched(), status: status(choir.n, END, choir.won, choir.touched()) },
   { id: 'palace', piece: 'tide', name: 'The Drowned Palace', begun: palace.touched(), status: status(palace.n, END, palace.won, palace.touched()) },
-  { id: 'citadel', piece: 'quarry', name: PIRATE.hoard, begun: quarry.touched(), status: quarry.won || !quarry.touched() ? status(quarry.n, END, quarry.won, quarry.touched()) : `${quarry.n} of ${END} rooms solved` }].filter(q => q.piece === 'quarry' ? save.hoard : save.pieces.includes(q.piece));
+  { id: 'citadel', piece: 'quarry', name: PIRATE.hoard, begun: quarry.touched(), status: quarry.won || !quarry.touched() ? status(quarry.n, END, quarry.won, quarry.touched()) : `${quarry.n} of ${END} rooms solved` }].flatMap(q => (q.piece === 'quarry' ? save.hoard : save.pieces.includes(q.piece)) ? [q] : q.begun ? [{ ...q, name: LANDMARKS.find(l => l.id === q.id).name }] : []);
 function replay(id) { const l = LANDMARKS.find(q => q.id === id), t = { railway: rail, frozen, cellar, choir, palace, citadel: quarry }[id] || temple; travel(l).then(() => { t.reset(); saveNow(); }); setTimeout(() => ui.hint(id === 'citadel' ? 'Every room in the Quarry is back the way the Captain left it.' : id === 'choir' ? VOICE.song.again : id === 'palace' ? VOICE.tide.again : id === 'railway' ? 'Every lever and cart is back where it began.' : id === 'frozen' ? 'The ice has crept back, and the stars are hidden again.' : id === 'cellar' ? 'Every bottle is full, and everything is back in its place.' : 'The great lens and all the mirrors have turned back to the start.', 6000), 1500); }
 ui.on('replay', replay);
 function hush() { talk = null; ui.talk(null); }
